@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>电赛电子控制 复习</title>
+<style>
+:root { --bg: #faf8f3; --surface: #fff; --text: #2c2416; --text-dim: #8a8070; --accent: #2563eb; --border: #e0d8c8; }
+[data-theme="dark"] { --bg: #1a1a22; --surface: #24242f; --text: #d8d4c8; --text-dim: #988870; --accent: #6090f0; --border: #3a3a44; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: "PingFang SC","Microsoft YaHei",system-ui,sans-serif; max-width: 600px; margin: 0 auto; padding: 20px 16px 40px; }
+h1 { text-align: center; font-size: 1.3em; margin-bottom: 4px; }
+.subtitle { text-align: center; color: var(--text-dim); font-size: .82em; margin-bottom: 16px; }
+.card { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; text-decoration: none; color: inherit; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.card-title { font-weight: 700; font-size: 1.02em; }
+.theme-btn { position: fixed; top: 10px; right: 12px; z-index: 999; background: var(--surface); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+</style>
+</head>
+<body>
+<button class="theme-btn" onclick="toggleTheme()">&#9790;</button>
+<h1>电赛电子控制</h1>
+<div class="subtitle">7 章复习 · 76 题 · 7 章HTML</div>
+    <a href="第一讲 基础电路.html" class="card"><div class="card-title">第一讲 基础电路</div></a>    <a href="第七讲 方舟比赛系统.html" class="card"><div class="card-title">第七讲 方舟比赛系统</div></a>    <a href="第三讲 电机驱动与H桥.html" class="card"><div class="card-title">第三讲 电机驱动与H桥</div></a>    <a href="第二讲 STM32与最小系统.html" class="card"><div class="card-title">第二讲 STM32与最小系统</div></a>    <a href="第五讲 底盘控制.html" class="card"><div class="card-title">第五讲 底盘控制</div></a>    <a href="第六讲 编码器与PID.html" class="card"><div class="card-title">第六讲 编码器与PID</div></a>    <a href="第四讲 STM32外设与通信.html" class="card"><div class="card-title">第四讲 STM32外设与通信</div></a>
+<script>
+var theme = localStorage.getItem('epa-theme');
+if(theme) document.documentElement.setAttribute('data-theme', theme);
+function toggleTheme(){ var cur=document.documentElement.getAttribute('data-theme'); var next=cur==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme', next); localStorage.setItem('epa-theme', next); }
+</script>
+</body>
+</html>

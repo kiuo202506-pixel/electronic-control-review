@@ -1,0 +1,220 @@
+[
+  {
+    "kc_id": "kc1.1",
+    "cognitive_level": "remember",
+    "difficulty": "basic",
+    "type": "choice",
+    "points": 4,
+    "question": "以下关于电压、电流、电阻、功率的关系，正确的是？",
+    "options": [
+      "P = U/I",
+      "I = U×R",
+      "U = P/R",
+      "P = I²R"
+    ],
+    "answer": 3,
+    "explanation": "P=I²R 由 P=UI 和 U=IR 推导。常见错误：P=U/I（应为 P=UI），U=P/R（应为 P=U²/R）。",
+    "pitfall": "区分 P=UI、P=I²R、P=U²/R 的使用场景——已知 I 和 R 时用 I²R 最方便。"
+  },
+  {
+    "kc_id": "kc1.1",
+    "cognitive_level": "apply",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "一个 12V 电源给 6Ω 负载供电，负载消耗的功率是多少？",
+    "options": [
+      "24W",
+      "12W",
+      "2W",
+      "72W"
+    ],
+    "answer": 0,
+    "explanation": "I=U/R=12/6=2A；P=UI=12×2=24W。选 2W 的学生只算了电流忘记乘电压。",
+    "pitfall": "先算电流再算功率。mA 要换成 A，kΩ 要换成 Ω。"
+  },
+  {
+    "kc_id": "kc1.2",
+    "cognitive_level": "understand",
+    "difficulty": "basic",
+    "type": "choice",
+    "points": 4,
+    "question": "贴片电阻标注「1002」的阻值是？",
+    "options": [
+      "100Ω",
+      "100kΩ",
+      "1kΩ",
+      "10kΩ"
+    ],
+    "answer": 3,
+    "explanation": "四位标注：前三数值 100，末位倍乘 10²，100×100=10000Ω=10kΩ。与三位标注（如 472=4.7kΩ）不同。",
+    "pitfall": "区分三位标注（472=47×10²）和四位标注（1002=100×10²）。"
+  },
+  {
+    "kc_id": "kc1.2",
+    "cognitive_level": "remember",
+    "difficulty": "basic",
+    "type": "choice",
+    "points": 4,
+    "question": "0Ω 电阻在电路中的作用是？",
+    "options": [
+      "作为跳线、隔离和调试用的可选连接点",
+      "降低电路总电阻",
+      "短路保护",
+      "增大电流"
+    ],
+    "answer": 0,
+    "explanation": "0Ω 电阻并非真正 0Ω（实际 0.01~0.05Ω），主要用于 PCB 跳线、数字/模拟地隔离、调试时可断开方便测量。",
+    "pitfall": "0Ω 不等于没有电阻，实测通常 0.01~0.05Ω。"
+  },
+  {
+    "kc_id": "kc1.3",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "电容标注「104」的容量是？",
+    "options": [
+      "100nF",
+      "10nF",
+      "104pF",
+      "1μF"
+    ],
+    "answer": 0,
+    "explanation": "104=10×10⁴ pF=100000pF=100nF=0.1μF。电容三位标注单位是 pF。",
+    "pitfall": "电容三位标注单位是 pF，104=100nF 不是 104pF。"
+  },
+  {
+    "kc_id": "kc1.3",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "以下哪种电容器有极性，接反会损坏？",
+    "options": [
+      "MLCC 多层陶瓷电容",
+      "C0G 陶瓷电容",
+      "铝电解电容",
+      "独石电容"
+    ],
+    "answer": 2,
+    "explanation": "铝电解电容和钽电容有极性，接反会发热鼓包甚至爆炸。MLCC、独石电容无极性。",
+    "pitfall": "铝电解和钽电容都有极性，且钽电容接反后可能起火。"
+  },
+  {
+    "kc_id": "kc1.3",
+    "cognitive_level": "apply",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "电源引脚旁通常并联 100nF 和 10μF 两个电容，原因是？",
+    "options": [
+      "增加总容量",
+      "100nF 滤高频+10μF 缓冲低频，覆盖更宽频率范围",
+      "冗余备份",
+      "两个电容串联分压"
+    ],
+    "answer": 1,
+    "explanation": "大电容 ESL 大高频特性差，小电容 ESL 小高频旁路好。两者并联覆盖更宽的频率范围。",
+    "pitfall": "不是越大越好——100μF 电解在 10MHz 时可能已呈感性。"
+  },
+  {
+    "kc_id": "kc1.4",
+    "cognitive_level": "understand",
+    "difficulty": "basic",
+    "type": "choice",
+    "points": 4,
+    "question": "电感的额定电流 Irat 如何确定？",
+    "options": [
+      "取 Isat 的值",
+      "取 Irms 的值",
+      "取 Isat 和 Irms 中的较小值",
+      "取 Isat 和 Irms 中的较大值"
+    ],
+    "answer": 2,
+    "explanation": "Irat = min(Isat, Irms)。取较小值是为了同时满足「不饱和」和「不过热」两个约束。",
+    "pitfall": "取较小值而非较大值——两个约束都要同时满足。"
+  },
+  {
+    "kc_id": "kc1.5",
+    "cognitive_level": "understand",
+    "difficulty": "basic",
+    "type": "choice",
+    "points": 4,
+    "question": "以下哪种二极管最适合用于电机的续流保护？",
+    "options": [
+      "普通整流二极管",
+      "肖特基二极管",
+      "稳压二极管",
+      "LED"
+    ],
+    "answer": 1,
+    "explanation": "续流需快速导通。肖特基是多子器件，无反向恢复时间，速度极快压降低。普通管反向恢复时间长（μs 级），高频 PWM 时续流失效。",
+    "pitfall": "续流不是用普通管——高频 PWM 场合普通管反向恢复损耗极大。"
+  },
+  {
+    "kc_id": "kc1.5",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "TVS 和稳压二极管的主要区别是？",
+    "options": [
+      "TVS 只能单向，稳压管只能双向",
+      "TVS 用于瞬态浪涌保护，稳压管用于持续稳压工作",
+      "TVS 响应速度比稳压管慢",
+      "两者完全相同可互换"
+    ],
+    "answer": 1,
+    "explanation": "TVS 设计用于吸收瞬态高能量冲击（ESD/浪涌），ps 级响应，但不能长期工作在反向击穿区。稳压管设计用于持续稳压。两者都有单向和双向版本。",
+    "pitfall": "TVS 不能替代稳压管做持续稳压——会过热损坏。"
+  },
+  {
+    "kc_id": "kc1.6",
+    "cognitive_level": "apply",
+    "difficulty": "medium",
+    "type": "tf",
+    "points": 4,
+    "question": "BJT 处于饱和区时，发射结正偏、集电结反偏，且 I_C=βI_B。",
+    "options": [],
+    "answer": 1,
+    "explanation": "错误。饱和区：两个结均正偏，且 I_C<βI_B。题干描述的是放大区条件（发射结正偏+集电结反偏+IC=βIB）。",
+    "pitfall": "饱和区=两个都正偏+IC<βIB。放大区=发射结正偏+集电结反偏+IC=βIB。"
+  },
+  {
+    "kc_id": "kc1.7",
+    "cognitive_level": "understand",
+    "difficulty": "basic",
+    "type": "tf",
+    "points": 4,
+    "question": "MOS 管是电压控制型器件，栅极几乎不取直流电流。",
+    "options": [],
+    "answer": 0,
+    "explanation": "正确。MOS 管通过栅极电压控制漏极电流，栅极输入阻抗极高（MΩ~GΩ），几乎不取直流电流。与 BJT（电流控制）本质不同。",
+    "pitfall": "虽然直流不取电流，但栅极有输入电容 Ciss，高频开关时需驱动电路提供充放电电流。"
+  },
+  {
+    "kc_id": "kc1.8",
+    "cognitive_level": "apply",
+    "difficulty": "hard",
+    "type": "calc",
+    "points": 8,
+    "question": "机器人电池 12V，STM32 需要 3.3V/200mA。方案 A：直接用 LDO 从 12V 降到 3.3V；方案 B：先用 BUCK 从 12V 降到 5V，再用 LDO 从 5V 降到 3.3V。请计算两种方案中 LDO 的功耗并分析优劣。",
+    "answer": -1,
+    "explanation": "方案 A：P_A=(12-3.3)×0.2=1.74W。方案 B：P_B=(5-3.3)×0.2=0.34W。方案 A 的 LDO 功耗是 B 的 5 倍，需要大散热片。方案 B 多用一个 BUCK 但整体效率更高、发热更低。逐步解：A/B 计算各 2 分，对比分析 2 分，结论 2 分。",
+    "pitfall": "LDO 功耗=(Vin-Vout)×I，大压差+大电流=LDO 热死。",
+    "options": []
+  },
+  {
+    "kc_id": "kc1.5",
+    "cognitive_level": "analyze",
+    "difficulty": "hard",
+    "type": "essay",
+    "points": 8,
+    "question": "请对比普通二极管、肖特基二极管、稳压二极管、TVS 四种器件的工作原理、关键特性和在方舟机器人中的典型应用场景。",
+    "answer": -1,
+    "explanation": "普通管：PN 结单向导电，0.7V 压降，用于整流/反接保护。肖特基：金属-半导体接触，多子器件，0.2~0.4V，无反向恢复，用于电机续流/BUCK 续流。稳压管：反向击穿区稳压，关键参数 Vz 和 Iz，用于基准电压。TVS：吸收瞬态过压，ps 级响应，用于电源入口/信号线 ESD 保护。评分：四种各 1.5 分，整体逻辑 2 分。",
+    "pitfall": "四种器件不能互换——选错会烧电路。TVS 不能当稳压管用。",
+    "options": []
+  }
+]

@@ -1,0 +1,143 @@
+[
+  {
+    "kc_id": "kc5.1",
+    "cognitive_level": "remember",
+    "difficulty": "basic",
+    "type": "choice",
+    "points": 4,
+    "question": "以下哪种底盘结构可以实现全向移动（可沿任意方向平移）？",
+    "options": [
+      "麦克纳姆轮底盘",
+      "差速轮底盘",
+      "阿克曼底盘",
+      "以上都可以"
+    ],
+    "answer": 0,
+    "explanation": "麦克纳姆轮和全向轮底盘具有全向移动能力——不改变车身朝向的情况下沿任意方向平移。差速轮只能前进+转向，阿克曼像汽车一样不能横着走。",
+    "pitfall": "差速底盘不能横向平移——它只有前进+转向两个自由度。"
+  },
+  {
+    "kc_id": "kc5.2",
+    "cognitive_level": "understand",
+    "difficulty": "basic",
+    "type": "choice",
+    "points": 4,
+    "question": "差速底盘如何实现右转？",
+    "options": [
+      "左右轮同速正转",
+      "右轮快、左轮慢",
+      "两轮反向同速",
+      "左轮快、右轮慢"
+    ],
+    "answer": 3,
+    "explanation": "左快右慢=右转；右快左慢=左转；两轮反向同速=原地转。前进=两轮同向同速。",
+    "pitfall": "注意方向：左快右慢=右转，因为右侧轮走得少车头朝右偏。"
+  },
+  {
+    "kc_id": "kc5.2",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "差速底盘里程计中，角度为何推荐用 IMU 而非编码器差值？",
+    "options": [
+      "编码器精度太低",
+      "IMU 更便宜",
+      "IMU 不受轮子打滑影响",
+      "IMU 不需要初始化"
+    ],
+    "answer": 2,
+    "explanation": "轮子打滑时编码器仍计数→虚报里程。IMU 直接测量绝对姿态，不受打滑影响。编码器算角度还有一阶近似积分误差。",
+    "pitfall": "没装 IMU 时可用编码器差值，但注意打滑和累积误差。"
+  },
+  {
+    "kc_id": "kc5.3",
+    "cognitive_level": "apply",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "麦克纳姆轮底盘实现纯横向移动时，四轮的运动状态是？",
+    "options": [
+      "对角两轮前转、另对角两轮反转",
+      "四轮同向前转",
+      "左侧两轮前转、右侧反转",
+      "所有轮子停止"
+    ],
+    "answer": 0,
+    "explanation": "横向：对角两轮前转→X 方向推力叠加，另两轮反转→Y 方向力抵消。纯横向平移。",
+    "pitfall": "四轮同向=前进；对角不同向=横向或自转。"
+  },
+  {
+    "kc_id": "kc5.4",
+    "cognitive_level": "remember",
+    "difficulty": "basic",
+    "type": "fill",
+    "points": 3,
+    "question": "全向轮底盘中，三轮全向轮的三个轮子通常以____形布置，轮轴与X轴夹角θ=____°。",
+    "options": [],
+    "answer": [
+      [
+        "三角",
+        "120度"
+      ],
+      [
+        "30"
+      ]
+    ],
+    "explanation": "三轮全向轮典型布置为三角形（各120°间隔）或十字形（四轮）。三轮运动学中θ=30°（轮轴与X轴夹角）。",
+    "pitfall": "θ=30°是推导运动学公式的关键参数，常用于速度分解计算。"
+  },
+  {
+    "kc_id": "kc5.5",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "阿克曼转向的核心特征是？",
+    "options": [
+      "两轮差速转向",
+      "内外轮转角不同，四轮转弯圆心交于一点",
+      "四轮都可平移",
+      "履带式转向"
+    ],
+    "answer": 1,
+    "explanation": "阿克曼通过内外轮差异转角保证四轮转弯圆心交于同一点→纯滚动无侧滑。内轮转角>外轮转角。",
+    "pitfall": "阿克曼≠差速。差速靠速度差，阿克曼靠前轮转角差。"
+  },
+  {
+    "kc_id": "kc5.2",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "tf",
+    "points": 3,
+    "question": "差速底盘的位置积分中，角度 θ 通常用两轮编码器差值来估算。",
+    "options": [],
+    "answer": 1,
+    "explanation": "错误。角度一般直接取 IMU 值，不用编码器差值。IMU 不受打滑影响。",
+    "pitfall": "有 IMU 用 IMU，没 IMU 才用编码器。"
+  },
+  {
+    "kc_id": "kc5.2",
+    "cognitive_level": "remember",
+    "difficulty": "basic",
+    "type": "fill",
+    "points": 3,
+    "question": "差速底盘车身中心速度 V_car = (V_left ____ V_right) / 2。",
+    "options": [],
+    "answer": "+",
+    "explanation": "V_car=(V_left+V_right)/2——两轮对车身中心线速度贡献取平均。",
+    "pitfall": "是加不是减——V_left-V_right 得到角速度相关量。"
+  },
+  {
+    "kc_id": "kc5.2",
+    "cognitive_level": "apply",
+    "difficulty": "hard",
+    "type": "calc",
+    "points": 8,
+    "question": "差速底盘，轮子半径 r=50mm，轮距 d=200mm。左轮 PPR=1000，0.1s 内左轮读数增 500、右轮增 550。求左轮速、右轮速、车身速度、车身角速度，及 0.1s 内转过的角度。",
+    "answer": -1,
+    "explanation": "逐步解：v_L=(500/1000)×2π×0.05/0.1=1.57m/s。v_R=(550/1000)×2π×0.05/0.1=1.73m/s。V_car=1.65m/s。ω=(1.73-1.57)/0.2=0.8rad/s。Δθ=0.08rad≈4.6°。评分：轮速各 1.5 分，车身 2 分，角速度 2 分，角度 1 分。",
+    "pitfall": "注意 mm→m。轮距 d 是全轮距不是半轮距。",
+    "options": []
+  }
+]

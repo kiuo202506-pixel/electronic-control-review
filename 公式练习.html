@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>公式练习 · 方舟电控</title>
+<style>
+:root { --bg: #fdf6e3; --ink: #2c2c2c; --card: #fef9ef; --card-border: #e8dcc8; --accent: #2563eb; --correct: #22c55e; --wrong: #ef4444; --radius: 8px; }
+body.dark { --bg: #1a1a2e; --ink: #e0e0e0; --card: #252540; --card-border: #3d3d5c; }
+* { box-sizing: border-box; }
+body { font-family: "Microsoft YaHei", sans-serif; font-size: 14pt; line-height: 1.8; color: var(--ink); max-width: 700px; margin: auto; padding: 24px; background: var(--bg); }
+h1 { text-align: center; }
+.toolbar { display: flex; gap: 8px; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
+.toolbar a, .toolbar button { padding: 6px 14px; border-radius: var(--radius); border: 1px solid var(--card-border); background: var(--card); color: var(--ink); cursor: pointer; text-decoration: none; font-size: 0.9em; font-family: inherit; }
+.toolbar button:hover { background: var(--accent); color: #fff; }
+.formula-card { background: var(--card); border: 2px solid var(--card-border); border-radius: var(--radius); padding: 24px; margin: 16px 0; text-align: center; }
+.formula-card.done { border-color: var(--correct); }
+.formula-card .formula-title { font-size: 1.1em; font-weight: 700; margin-bottom: 12px; }
+.formula-card .formula-display { font-size: 1.3em; font-family: "Cascadia Code", Consolas, monospace; padding: 16px; background: #f5f5f0; border-radius: var(--radius); margin: 10px 0; letter-spacing: 1px; }
+.formula-card .blank { display: inline-block; width: 120px; border-bottom: 2px solid var(--accent); text-align: center; font-family: inherit; font-size: inherit; padding: 2px 6px; margin: 0 4px; background: transparent; color: var(--ink); border-top: none; border-left: none; border-right: none; outline: none; }
+.formula-card .blank.correct { border-color: var(--correct); color: var(--correct); }
+.formula-card .blank.wrong { border-color: var(--wrong); color: var(--wrong); }
+.formula-card .check-btn { padding: 8px 24px; border-radius: var(--radius); background: var(--accent); color: #fff; border: none; cursor: pointer; font-size: 0.95em; font-family: inherit; margin-top: 8px; }
+.formula-card .check-btn:hover { opacity: 0.9; }
+.formula-card .result { margin-top: 8px; font-weight: 700; }
+.score-bar { display: flex; justify-content: center; gap: 8px; margin: 16px 0; }
+.score-chip { padding: 4px 12px; border-radius: 12px; font-size: 0.85em; border: 1px solid var(--card-border); }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<h1>公式练习</h1>
+<p style="text-align:center;color:#888;">填空补全公式——每个公式限填 1~2 个空</p>
+
+<div class="toolbar">
+  <a href="index.html">🏠 首页</a>
+  <a href="速查卡片.html">🃏 卡片</a>
+  <a href="口述检查.html">🎤 口述</a>
+  <button onclick="toggleDark()" id="darkBtn">🌙</button>
+</div>
+
+<div class="score-bar" id="scoreBar"><span class="score-chip">0/10</span></div>
+
+<div id="formulaList"></div>
+
+<script>
+var FORMULAS = [
+  {title:"欧姆定律", display:'U = <input class="blank" id="b0" placeholder="?"/> × R', answer:['I','i'], hint:"电压=电流×电阻"},
+  {title:"功率公式 (已知I,R)", display:'P = <input class="blank" id="b1" placeholder="?"/> × R', answer:['I²','I^2','i²','i^2'], hint:"焦耳定律形式"},
+  {title:"PWM 频率", display:'Freq = <input class="blank" id="b2" placeholder="?"/> / (PSC+1) / (ARR+1)', answer:['CK_PSC','72MHz','72M'], hint:"分子是定时器时钟"},
+  {title:"PWM 占空比", display:'Duty = <input class="blank" id="b3" placeholder="?"/> / (ARR+1)', answer:['CCR','ccr'], hint:"比较值寄存器"},
+  {title:"LDO 发热功率", display:'P = ( <input class="blank" id="b4" placeholder="?"/> − Vout ) × I', answer:['Vin','vin','VIN'], hint:"输入电压减输出电压"},
+  {title:"编码器线速度", display:'v = 2πr × count / ( <input class="blank" id="b5" placeholder="?"/> × Δt )', answer:['PPR','ppr'], hint:"每圈脉冲数"},
+  {title:"串口传输时间(8N1)", display:'t ≈ 字节数 × <input class="blank" id="b6" placeholder="?"/> / 波特率', answer:['10'], hint:"每字节约多少bit"},
+  {title:"LED 限流电阻", display:'R = ( Vcc − <input class="blank" id="b7" placeholder="?"/> ) / I', answer:['Vf','vf','VF','Vled'], hint:"LED正向压降"},
+  {title:"PID 偏差", display:'e = <input class="blank" id="b8" placeholder="?"/> − Actual', answer:['Target','target','Setpoint'], hint:"目标值减实际值"},
+  {title:"差速车身速度", display:'V_car = (V_left <input class="blank" id="b9" placeholder="?"/> V_right) / 2', answer:['+','加'], hint:"两轮速度取平均"},
+];
+
+function renderFormulas() {
+  var html = '';
+  FORMULAS.forEach(function(f, i) {
+    html += '<div class="formula-card" id="card_' + i + '">';
+    html += '<div class="formula-title">' + (i+1) + '. ' + f.title + '</div>';
+    html += '<div class="formula-display">' + f.display + '</div>';
+    html += '<div class="result" id="result_' + i + '"></div>';
+    html += '<button class="check-btn" onclick="checkFormula(' + i + ')">检查</button>';
+    html += '</div>';
+  });
+  document.getElementById('formulaList').innerHTML = html;
+  updateScore();
+}
+
+function checkFormula(i) {
+  var f = FORMULAS[i];
+  var inp = document.getElementById('b' + i);
+  var val = inp.value.trim();
+  var correct = f.answer.some(function(a){ return val.toLowerCase() === a.toLowerCase(); });
+  var card = document.getElementById('card_' + i);
+  var result = document.getElementById('result_' + i);
+
+  if (correct) {
+    inp.classList.add('correct'); inp.classList.remove('wrong');
+    card.classList.add('done');
+    result.textContent = '✅ 正确！(' + f.answer[0] + ')';
+    result.style.color = '#22c55e';
+    inp.disabled = true;
+  } else {
+    inp.classList.add('wrong'); inp.classList.remove('correct');
+    result.textContent = '❌ 不对，应为：' + f.answer[0] + ' | ' + f.hint;
+    result.style.color = '#ef4444';
+  }
+  updateScore();
+}
+
+function updateScore() {
+  var done = 0;
+  FORMULAS.forEach(function(f, i) {
+    var inp = document.getElementById('b' + i);
+    if (inp && inp.classList.contains('correct')) done++;
+  });
+  document.querySelector('.score-chip').textContent = done + '/' + FORMULAS.length;
+}
+
+function toggleDark() {
+  var btn = document.getElementById('darkBtn');
+  if (document.body.classList.toggle('dark')) { btn.textContent='☀️'; localStorage.setItem('epa_dark','1'); }
+  else { btn.textContent='🌙'; localStorage.setItem('epa_dark','0'); }
+}
+if (localStorage.getItem('epa_dark')==='1') { document.body.classList.add('dark'); document.getElementById('darkBtn').textContent='☀️'; }
+
+renderFormulas();
+</script>
+</body>
+</html>

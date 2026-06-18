@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>口述检查 · 方舟电控</title>
+<style>
+:root { --bg: #fdf6e3; --ink: #2c2c2c; --card: #fef9ef; --card-border: #e8dcc8; --accent: #2563eb; --correct: #22c55e; --wrong: #ef4444; --radius: 8px; }
+body.dark { --bg: #1a1a2e; --ink: #e0e0e0; --card: #252540; --card-border: #3d3d5c; }
+* { box-sizing: border-box; }
+body { font-family: "Microsoft YaHei", sans-serif; font-size: 14pt; line-height: 1.8; color: var(--ink); max-width: 700px; margin: auto; padding: 24px; background: var(--bg); }
+h1 { text-align: center; }
+.toolbar { display: flex; gap: 8px; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
+.toolbar a, .toolbar button { padding: 6px 14px; border-radius: var(--radius); border: 1px solid var(--card-border); background: var(--card); color: var(--ink); cursor: pointer; text-decoration: none; font-size: 0.9em; font-family: inherit; }
+.toolbar button:hover { background: var(--accent); color: #fff; }
+.question-card { background: var(--card); border: 2px solid var(--card-border); border-radius: var(--radius); padding: 24px; margin: 20px 0; text-align: center; min-height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.question-card .q-text { font-size: 1.3em; font-weight: 700; margin-bottom: 20px; }
+.question-card .q-hint { color: #888; font-size: 0.85em; margin-bottom: 16px; }
+.timer-bar { height: 6px; background: var(--card-border); border-radius: 3px; margin: 8px 0; overflow: hidden; }
+.timer-fill { height: 100%; background: var(--accent); transition: width 0.1s linear; }
+.answer-btn { padding: 12px 32px; border-radius: var(--radius); font-size: 1.1em; cursor: pointer; margin: 8px; font-family: inherit; border: 2px solid var(--card-border); background: var(--card); color: var(--ink); }
+.answer-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.answer-btn.know { border-color: var(--correct); }
+.answer-btn.know:hover { background: var(--correct); }
+.answer-btn.dunno { border-color: var(--wrong); }
+.answer-btn.dunno:hover { background: var(--wrong); }
+.answer-reveal { margin-top: 16px; padding: 14px; background: #f0fdf4; border-radius: var(--radius); display: none; font-size: 0.95em; text-align: left; line-height: 1.9; }
+.answer-reveal.show { display: block; }
+.score-summary { text-align: center; font-size: 1.3em; margin: 20px 0; padding: 20px; background: var(--card); border-radius: var(--radius); border: 2px solid var(--card-border); display: none; }
+.score-summary .big { font-size: 2em; color: var(--accent); }
+.progress-dots { display: flex; gap: 6px; justify-content: center; margin: 12px 0; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--card-border); }
+.dot.done-right { background: var(--correct); }
+.dot.done-wrong { background: var(--wrong); }
+.dot.active { background: var(--accent); transform: scale(1.3); }
+#btnBar { text-align: center; margin: 16px 0; }
+#startBtn { padding: 12px 32px; background: var(--accent); color: #fff; border: none; border-radius: var(--radius); font-size: 1.1em; cursor: pointer; font-family: inherit; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<h1>P0 口述检查</h1>
+<p style="text-align:center;color:#888;">判断你是真懂，还是只是看过——每道题 30 秒口头回答</p>
+
+<div class="toolbar">
+  <a href="index.html">🏠 首页</a>
+  <a href="速查卡片.html">🃏 卡片</a>
+  <a href="综合测试.html">📝 测试</a>
+  <button onclick="toggleDark()" id="darkBtn">🌙</button>
+</div>
+
+<div id="btnBar"><button id="startBtn" onclick="startOral()">开始口述检查（出 5 题）</button></div>
+
+<div id="progressDots" class="progress-dots"></div>
+<div id="questionArea"></div>
+<div id="scoreBox" class="score-summary"></div>
+
+<script>
+var ALL_QUESTIONS = [
+  {q:"电压、电流、电阻、功率分别是什么？用一句话解释每个量。", hint:"基础电路 · 4个基本量", answer:"电压=推动电子流动的'压力'(V)；电流=电子流动的'多少'(A)；电阻=对电流的'阻碍'(Ω)；功率=能量转换的'速度'(W)。核心公式：U=IR, P=UI。"},
+  {q:"为什么 LED 必须串联电阻？不串会怎样？", hint:"基础电路 · LED限流", answer:"LED是电流驱动型器件，不加限流电阻电流会急剧增大→烧毁LED或GPIO口。电阻值 R=(Vcc-Vf)/I。如3.3V供电、红色LED Vf=2V、目标10mA→R=130Ω。"},
+  {q:"电容 104 和 106 分别等于多少？100nF+10μF 为什么要成对出现？", hint:"基础电路 · 电容标注", answer:"104=100nF, 106=10μF。小电容(100nF)对高频噪声反应快但容量小；大电容(10μF)容量大能应对低频波动但高频特性差。两者并联覆盖全频段。"},
+  {q:"GPIO 推挽输出和开漏输出有什么区别？I2C 为什么用开漏？", hint:"STM32 · GPIO模式", answer:"推挽=上下管轮流导通，能主动输出高低电平。开漏=只能主动拉低，高电平靠外部上拉电阻。I2C用开漏因为多设备共享总线——任何设备可拉低但无设备能强制拉高（线与逻辑），不会冲突。"},
+  {q:"PWM 频率和占空比的公式是什么？两个 +1 从哪来？", hint:"STM32 · PWM公式", answer:"Freq=CK_PSC/(PSC+1)/(ARR+1); Duty=CCR/(ARR+1)。两个+1因为计数器从0开始数——PSC=71需要72个时钟周期，ARR=19999从0数到19999共20000步。"},
+  {q:"I2C 的起始条件和停止条件分别是什么？", hint:"通信协议 · I2C时序", answer:"起始条件: SCL高电平期间，SDA从高→低(下降沿)。停止条件: SCL高电平期间，SDA从低→高(上升沿)。正常数据传输时SDA只能在SCL低电平时变化。"},
+  {q:"H 桥如何实现电机正转和反转？为什么同侧上下管不能同时导通？", hint:"电机驱动 · H桥原理", answer:"正转=左上(Q1)+右下(Q4)导通→电流左→右。反转=右上(Q3)+左下(Q2)导通→电流右→左。同侧上下管同时导通→电源直接短路→巨大电流→瞬间烧毁（直通）。"},
+  {q:"编码器如何判断电机正转还是反转？速度怎么算？", hint:"传感器 · 编码器", answer:"正转时A相上升沿B相=低电平；反转时A相上升沿B相=高电平。速度 v=2πr×count/(PPR×Δt)。用差值法读CNT（新值-旧值），不用清零法。"},
+  {q:"PID 的 P、I、D 三项分别解决什么问题？整定顺序是什么？", hint:"控制算法 · PID", answer:"P=基于当前偏差立即修正（快）；I=累积历史偏差消除静差（准）；D=基于偏差变化趋势抑制超调（稳）。整定顺序：先P(KI=KD=0)→再I(消除静差)→最后D(抑制振荡)。每次只调一个参数。"},
+  {q:"为什么急停开关必须串入电源主回路，而不是只接 GPIO？", hint:"方舟系统 · 安全", answer:"急停需要硬件切断所有动力电源。只接GPIO是'假急停'——MCU死机或程序跑飞时急停失效，电机照样转。硬件急停在主回路串联，任何情况下都能可靠切断。"},
+  {q:"LDO 从 12V 降到 5V、电流 0.5A 时，发热功率是多少？应该怎么改进？", hint:"电源 · LDO功耗计算", answer:"P=(12-5)×0.5=3.5W（很烫！相当于小电烙铁）。改进：先用BUCK从12V→5V（效率85~95%，发热小），不需要LDO直降。"},
+  {q:"说出至少 3 个常见 GPIO 模式及其用途。", hint:"STM32 · GPIO应用", answer:"上拉输入=按键检测（默认高，按下低）。推挽输出=驱动LED。开漏输出=I2C通信（外接上拉）。复用推挽=SPI SCK/MOSI。浮空输入=外部已确定电平。"},
+  {q:"串口通信中，TX 和 RX 应该怎么接？为什么需要共地？", hint:"通信 · USART接线", answer:"TX接对方RX，RX接对方TX（交叉接）。共地是因为电压电平需要一个共同的0V参考点——不共地则双方对'高电平'的定义不同，无法正确识别信号。"},
+  {q:"STM32F103C8T6 的 Flash 容量是多少？型号中的'8'是 8KB 吗？", hint:"STM32 · 型号命名", answer:"64KB。'8'≠8KB！Flash编码：8=64KB, B=128KB, C=256KB。和51单片机STC89C52（52=8KB）不要混淆。实际晶圆128KB但ST官方只担保前64KB。"},
+  {q:"差速底盘如何实现右转？为什么里程计的角度用 IMU 而不是编码器算？", hint:"底盘 · 差速运动学", answer:"左轮快+右轮慢=右转。角度用IMU因为IMU直接测量绝对姿态，不受轮子打滑影响。编码器在轮子打滑时虚报里程，推算的角度累计误差很大。"},
+  {q:"方舟比赛中，二维码识别结果显示有什么硬性要求？", hint:"方舟 · 任务规则", answer:"必须在连接到单片机的车载屏幕上同时显示基础筐编码和核心筐编码。只在电脑串口助手显示不算。只显示一个编码裁判不核验通过。显示顺序=基础+核心。"},
+  {q:"电控故障排查的七步顺序是什么？", hint:"工程排查", answer:"供电→接线→共地→使能→信号→程序→参数。99%的问题出在前三步——电压没到位、线接错了、GND没连通。不要一上来就改代码。"},
+  {q:"0Ω 电阻是真正的 0Ω 吗？它用来做什么？", hint:"基础电路 · 电阻", answer:"不是真正的0Ω（实测0.01~0.05Ω）。用途：PCB跳线/可选连接点、数字地与模拟地隔离、调试时可断开方便测量、路径选择。"},
+  {q:"MOS 管 Vgs(th) 是什么意思？3.3V GPIO 能直接驱动标准 NMOS 吗？", hint:"基础电路 · MOS管", answer:"Vgs(th)=栅极阈值电压，只是沟道刚开始形成的电压，不等于完全导通。要让Rds(on)降到标称值通常需要Vgs=10V。3.3V GPIO驱动标准NMOS→导通不充分→发热严重→烧。需选'逻辑电平MOS'。"},
+  {q:"BUCK 和 LDO 各适合什么场景？为什么？", hint:"电源 · BUCK vs LDO", answer:"BUCK=大电流、大压差，效率85~95%但输出有纹波。LDO=小电流、小压差、噪声敏感，电路简单但大压差发热严重。方舟供电：电池→BUCK 5V→LDO 3.3V（STM32）。"},
+];
+
+var currentQ = 0;
+var questions = [];
+var answers = [];
+var timerInterval = null;
+var timeLeft = 0;
+
+function startOral() {
+  var pool = ALL_QUESTIONS.slice();
+  for (var i = pool.length-1; i>0; i--) { var j=Math.floor(Math.random()*(i+1)); var t=pool[i]; pool[i]=pool[j]; pool[j]=t; }
+  questions = pool.slice(0, 5);
+  currentQ = 0;
+  answers = [];
+  document.getElementById('startBtn').classList.add('hidden');
+  document.getElementById('scoreBox').style.display = 'none';
+  renderDots();
+  showQuestion(0);
+}
+
+function renderDots() {
+  var html = '';
+  for (var i = 0; i < 5; i++) {
+    var cls = 'dot';
+    if (answers[i] === true) cls = 'dot done-right';
+    else if (answers[i] === false) cls = 'dot done-wrong';
+    if (i === currentQ && answers[i] === undefined) cls += ' active';
+    html += '<div class="' + cls + '"></div>';
+  }
+  document.getElementById('progressDots').innerHTML = html;
+}
+
+function showQuestion(i) {
+  currentQ = i;
+  renderDots();
+  timeLeft = 30;
+  var q = questions[i];
+  var html = '<div class="question-card">';
+  html += '<div class="q-text">' + (i+1) + '. ' + q.q + '</div>';
+  html += '<div class="q-hint">📌 ' + q.hint + ' | ⏱ <span id="timerText">30</span>s</div>';
+  html += '<div class="timer-bar"><div class="timer-fill" id="timerFill" style="width:100%"></div></div>';
+  html += '<div>';
+  html += '<button class="answer-btn know" onclick="answer(true)">✅ 我能说出来</button>';
+  html += '<button class="answer-btn dunno" onclick="answer(false)">🤔 不确定</button>';
+  html += '</div>';
+  html += '<div class="answer-reveal" id="answerReveal"><strong>参考答案：</strong>' + q.answer + '</div>';
+  html += '</div>';
+  document.getElementById('questionArea').innerHTML = html;
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = 30;
+  timerInterval = setInterval(function() {
+    timeLeft--;
+    document.getElementById('timerText').textContent = timeLeft;
+    document.getElementById('timerFill').style.width = (timeLeft/30*100) + '%';
+    if (timeLeft <= 10) document.getElementById('timerFill').style.background = '#ef4444';
+    else document.getElementById('timerFill').style.background = '#2563eb';
+    if (timeLeft <= 0) { clearInterval(timerInterval); answer(false); }
+  }, 1000);
+}
+
+function answer(knew) {
+  clearInterval(timerInterval);
+  answers[currentQ] = knew;
+  // Show answer
+  document.getElementById('answerReveal').classList.add('show');
+  // Disable buttons
+  var btns = document.querySelectorAll('.answer-btn');
+  btns.forEach(function(b){ b.disabled = true; b.style.opacity = '0.5'; });
+
+  renderDots();
+
+  if (currentQ < 4) {
+    setTimeout(function() { showQuestion(currentQ + 1); }, 2000);
+  } else {
+    setTimeout(showScore, 1000);
+  }
+}
+
+function showScore() {
+  var right = answers.filter(function(a){ return a; }).length;
+  var html = '<div class="score-summary" style="display:block;">';
+  html += '<div class="big">' + right + ' / 5</div>';
+  html += '<p>';
+  if (right >= 4) html += '优秀！你对 P0 知识点掌握扎实。';
+  else if (right >= 2) html += '还行，但有几个点需要回去再看笔记。';
+  else html += '建议重新过一遍 P0 必掌握清单 + 速查卡片。';
+  html += '</p>';
+  html += '<button class="answer-btn" onclick="startOral()">再来一组</button>';
+  html += '<button class="answer-btn" onclick="window.location.href=\'index.html\'">回首页</button>';
+  html += '</div>';
+  document.getElementById('questionArea').innerHTML = html;
+  document.getElementById('scoreBox').style.display = 'block';
+  document.getElementById('progressDots').innerHTML = '';
+}
+
+function toggleDark() {
+  var btn = document.getElementById('darkBtn');
+  if (document.body.classList.toggle('dark')) { btn.textContent='☀️'; localStorage.setItem('epa_dark','1'); }
+  else { btn.textContent='🌙'; localStorage.setItem('epa_dark','0'); }
+}
+if (localStorage.getItem('epa_dark')==='1') { document.body.classList.add('dark'); document.getElementById('darkBtn').textContent='☀️'; }
+</script>
+</body>
+</html>

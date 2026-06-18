@@ -1,0 +1,155 @@
+[
+  {
+    "kc_id": "kc7.1",
+    "cognitive_level": "understand",
+    "difficulty": "basic",
+    "type": "choice",
+    "points": 4,
+    "question": "方舟整车电控框图中，电源拓扑的正确顺序是？",
+    "options": [
+      "电池→BUCK→急停→STM32",
+      "急停→电池→BUCK→编码器",
+      "电池→STM32→电机→传感器",
+      "电池→急停→保险→分电→BUCK/LDO→各模块"
+    ],
+    "answer": 3,
+    "explanation": "电源拓扑：电池→急停（安全第一串入主回路）→保险丝→分电板→BUCK/LDO→各模块。急停必须在最前端。",
+    "pitfall": "急停必须串入主电源回路——不能只接 GPIO 做假急停。"
+  },
+  {
+    "kc_id": "kc7.2",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "方舟任务一，二维码识别结果必须如何显示才被裁判认可？",
+    "options": [
+      "只在电脑屏幕上显示",
+      "通过串口助手显示",
+      "在单片机连接的车载屏幕上同时显示基础筐和核心筐编码",
+      "只需用 LED 灯表示"
+    ],
+    "answer": 2,
+    "explanation": "规则要求：屏幕只能接单片机，必须同时显示两个编码（基础筐+核心筐），顺序为「基础+核心争夺筐」。裁判核验两项信息完整显示后才能进入下一环节。",
+    "pitfall": "不能只显示一个编码——裁判要求完整显示。不能只在电脑上显示。"
+  },
+  {
+    "kc_id": "kc7.2",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "推荐视觉模块向 STM32 发送二维码结果的协议格式是？",
+    "options": [
+      "带包头(@)、编码值和包尾(#)的定界协议",
+      "纯文本随意发送",
+      "二进制无格式数据",
+      "只发送一个颜色值"
+    ],
+    "answer": 0,
+    "explanation": "推荐格式：@基础编码,核心编码#。STM32 根据帧头(@)帧尾(#)判完整性，逗号分隔两个编码。无协议格式时数据丢失或干扰会导致解析错误。",
+    "pitfall": "必须有帧头帧尾判断数据完整性——随意发文本不知何时收完一帧。"
+  },
+  {
+    "kc_id": "kc7.2",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "关于方舟比赛抓取机构，以下哪项正确？",
+    "options": [
+      "抓取机构需为自主设计",
+      "可使用成品夹爪直接组装",
+      "一次可抓多个球",
+      "核心球保持 3 秒即可"
+    ],
+    "answer": 0,
+    "explanation": "抓取机构需自主设计，禁止成品夹爪直接组装。核心球保持 5 秒（基础球 3 秒）。一次只能拿一个球。",
+    "pitfall": "核心球 5 秒、基础球 3 秒。不能混淆。"
+  },
+  {
+    "kc_id": "kc7.3",
+    "cognitive_level": "apply",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "比赛现场检查的推荐顺序是？",
+    "options": [
+      "程序→参数→供电→接线",
+      "电池→急停→启动开关→OLED→视觉串口→底盘空转→抓取→编码器",
+      "底盘→抓取→OLED→电池",
+      "编码器→PID→PWM→电机"
+    ],
+    "answer": 1,
+    "explanation": "从电源到执行器逐级验证：电池→急停→启动→OLED→视觉串口→底盘空转→抓取→编码器。先验证基础供电通信再测运动。",
+    "pitfall": "不要先查程序——99% 问题是供电、接线和共地。"
+  },
+  {
+    "kc_id": "kc7.1",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "关于整车电控的共地要求，以下正确的是？",
+    "options": [
+      "不同电压模块不需要共地",
+      "所有模块 GND 必须连接在一起",
+      "电机驱动不需要和 STM32 共地",
+      "共地会引入噪声，最好不共地"
+    ],
+    "answer": 1,
+    "explanation": "所有模块 GND 必须共地——否则信号电平参考零点不同无法正确识别。可数字地和功率地分开走线在一点汇合。",
+    "pitfall": "不共地=信号无法识别——这是最常见的接线错误之一。"
+  },
+  {
+    "kc_id": "kc7.3",
+    "cognitive_level": "remember",
+    "difficulty": "basic",
+    "type": "fill",
+    "points": 3,
+    "question": "电控故障排查总原则的七步顺序：供电→接线→____→使能→信号→程序→参数。",
+    "options": [],
+    "answer": [
+      [
+        "共地",
+        "接地",
+        "GND"
+      ]
+    ],
+    "explanation": "七步：供电→接线→共地→使能→信号→程序→参数。按此顺序逐级排查不要跳跃。",
+    "pitfall": "99% 问题出在前三步——供电不到位、接线错误、忘记共地。"
+  },
+  {
+    "kc_id": "kc7.2",
+    "cognitive_level": "remember",
+    "difficulty": "basic",
+    "type": "fill",
+    "points": 3,
+    "question": "方舟比赛抓球任务中，核心球抓取后需保持____秒不掉落，基础球需保持____秒。",
+    "options": [],
+    "answer": [
+      [
+        "5",
+        "五"
+      ],
+      [
+        "3",
+        "三"
+      ]
+    ],
+    "explanation": "核心球 5 秒，基础球 3 秒。一次只能拿一个球。未到时间就移动→球掉落→需重新抓取。",
+    "pitfall": "核心球 5 秒不是 3 秒——核心球更重，要求更严。"
+  },
+  {
+    "kc_id": "kc7.1",
+    "cognitive_level": "apply",
+    "difficulty": "hard",
+    "type": "short",
+    "points": 8,
+    "question": "画出方舟整车电控系统框图（电源+信号拓扑），标注各模块电压和接口类型，并说明为什么急停必须串入电源主回路而不是只接 GPIO。",
+    "answer": -1,
+    "explanation": "电源：电池12V→急停(串正极)→保险→分电→{BUCK→5V→{舵机/驱动逻辑；LDO→3.3V→STM32/OLED}；电池直供→驱动VM}。信号：视觉→USART→STM32→I2C→OLED；STM32(PWM+GPIO)→驱动→电机。急停：硬件切断所有动力电源，MCU 死机/程序跑飞时依然可靠。只接 GPIO=假急停。评分：电源 3 分，信号 2 分，急停原因 3 分。",
+    "pitfall": "急停=硬件切断电源回路，不是通知程序停下来。",
+    "options": []
+  }
+]

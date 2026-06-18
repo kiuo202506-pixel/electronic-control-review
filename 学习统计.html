@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>学习统计 · 方舟电控</title>
+<style>
+:root { --bg: #fdf6e3; --ink: #2c2c2c; --card: #fef9ef; --card-border: #e8dcc8; --accent: #2563eb; --radius: 8px; }
+body.dark { --bg: #1a1a2e; --ink: #e0e0e0; --card: #252540; --card-border: #3d3d5c; }
+* { box-sizing: border-box; }
+body { font-family: "Microsoft YaHei", sans-serif; font-size: 13pt; line-height: 1.8; color: var(--ink); max-width: 750px; margin: auto; padding: 24px; background: var(--bg); }
+h1 { text-align: center; }
+.toolbar { display: flex; gap: 8px; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
+.toolbar a, .toolbar button { padding: 6px 14px; border-radius: var(--radius); border: 1px solid var(--card-border); background: var(--card); color: var(--ink); cursor: pointer; text-decoration: none; font-size: 0.9em; font-family: inherit; }
+.chapter-row { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 14px 18px; margin: 10px 0; display: flex; align-items: center; gap: 14px; }
+.ch-num { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; font-size: 0.9em; }
+.ch-info { flex: 1; }
+.ch-info h3 { margin: 0 0 4px 0; font-size: 1em; }
+.ch-meta { font-size: 0.8em; color: #888; }
+.ch-bar-wrap { width: 120px; height: 8px; background: var(--card-border); border-radius: 4px; overflow: hidden; flex-shrink: 0; }
+.ch-bar-fill { height: 100%; border-radius: 4px; background: var(--accent); }
+.ch-bar-text { font-size: 0.8em; color: #888; width: 50px; text-align: right; flex-shrink: 0; }
+.overview-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 16px 0; }
+.ov-card { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 16px; text-align: center; }
+.ov-card .ov-num { font-size: 2em; font-weight: 700; color: var(--accent); }
+.ov-card .ov-label { font-size: 0.8em; color: #888; margin-top: 4px; }
+.error-list { margin-top: 20px; }
+.error-item { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 10px 14px; margin: 8px 0; font-size: 0.9em; }
+.reset-btn { padding: 4px 12px; border: 1px solid #ef4444; color: #ef4444; background: #fff; border-radius: 4px; cursor: pointer; font-size: 0.8em; float: right; font-family: inherit; }
+</style>
+</head>
+<body>
+
+<h1>学习统计</h1>
+
+<div class="toolbar">
+  <a href="index.html">🏠 首页</a>
+  <a href="综合测试.html">📝 测试</a>
+  <a href="口述检查.html">🎤 口述</a>
+  <button onclick="toggleDark()" id="darkBtn">🌙</button>
+</div>
+
+<div class="overview-cards" id="overviewCards"></div>
+
+<h2>各章学习情况</h2>
+<div id="chapterRows"></div>
+
+<h2>错题分布</h2>
+<div class="error-list" id="errorList"></div>
+
+<div style="text-align:center;margin:20px;">
+  <button class="reset-btn" onclick="if(confirm('确定清空所有学习数据？')){localStorage.clear();location.reload();}">清空所有数据</button>
+</div>
+
+<script>
+var CHAPTERS = [
+  {id:"ch1",idx:1,label:"第一讲 基础电路"},
+  {id:"ch2",idx:2,label:"第二讲 STM32与最小系统"},
+  {id:"ch3",idx:3,label:"第三讲 电机驱动与H桥"},
+  {id:"ch4",idx:4,label:"第四讲 STM32外设与通信"},
+  {id:"ch5",idx:5,label:"第五讲 底盘控制"},
+  {id:"ch6",idx:6,label:"第六讲 编码器与PID"},
+  {id:"ch7",idx:7,label:"第七讲 方舟比赛系统"}
+];
+
+function loadData() {
+  var visits = JSON.parse(localStorage.getItem('epa_visits')||'{}');
+  var states = {};
+  CHAPTERS.forEach(function(ch) {
+    var raw = localStorage.getItem('epa_' + ch.id);
+    states[ch.id] = raw ? JSON.parse(raw) : {done:false,starred:false};
+  });
+  var errors = JSON.parse(localStorage.getItem('epa_errors')||'[]');
+  var testHistory = JSON.parse(localStorage.getItem('epa_test_history')||'[]');
+  var notes = {};
+  CHAPTERS.forEach(function(ch) {
+    var n = localStorage.getItem('epa_note_' + ch.id);
+    if (n) notes[ch.id] = n.length;
+  });
+  return {visits, states, errors, testHistory, notes};
+}
+
+function render() {
+  var data = loadData();
+  var totalVisits = Object.values(data.visits).reduce(function(a,b){return a+b;},0);
+  var done = CHAPTERS.filter(function(ch){return data.states[ch.id]&&data.states[ch.id].done;}).length;
+  var starred = CHAPTERS.filter(function(ch){return data.states[ch.id]&&data.states[ch.id].starred;}).length;
+  var errorsTotal = data.errors.length;
+  var notesChapters = Object.values(data.notes).filter(function(v){return v>0;}).length;
+
+  // Overview cards
+  var ovHTML = '';
+  ovHTML += '<div class="ov-card"><div class="ov-num">' + done + '/7</div><div class="ov-label">已完成</div></div>';
+  ovHTML += '<div class="ov-card"><div class="ov-num">' + totalVisits + '</div><div class="ov-label">总访问次数</div></div>';
+  ovHTML += '<div class="ov-card"><div class="ov-num">' + errorsTotal + '</div><div class="ov-label">错题积累</div></div>';
+  ovHTML += '<div class="ov-card"><div class="ov-num">' + starred + '</div><div class="ov-label">收藏章节</div></div>';
+  ovHTML += '<div class="ov-card"><div class="ov-num">' + notesChapters + '/7</div><div class="ov-label">有笔记章节</div></div>';
+  document.getElementById('overviewCards').innerHTML = ovHTML;
+
+  // Chapter rows
+  var maxVisit = Math.max.apply(null, CHAPTERS.map(function(ch){return data.visits[ch.id]||0;}), 1);
+  var chHTML = '';
+  CHAPTERS.forEach(function(ch) {
+    var v = data.visits[ch.id]||0;
+    var s = data.states[ch.id]||{done:false};
+    var pct = Math.round(v / maxVisit * 100);
+    var hasNote = (data.notes[ch.id]||0) > 0;
+    chHTML += '<div class="chapter-row' + (s.done?' done':'') + '">';
+    chHTML += '<div class="ch-num">' + ch.idx + '</div>';
+    chHTML += '<div class="ch-info"><h3>' + ch.label + '</h3>';
+    chHTML += '<span class="ch-meta">访问 ' + v + ' 次';
+    if (s.done) chHTML += ' · ✅ 已完成';
+    if (s.starred) chHTML += ' · ⭐ 收藏';
+    if (hasNote) chHTML += ' · 📝 有笔记';
+    chHTML += '</span></div>';
+    chHTML += '<div class="ch-bar-wrap"><div class="ch-bar-fill" style="width:' + pct + '%"></div></div>';
+    chHTML += '<div class="ch-bar-text">' + v + '次</div>';
+    chHTML += '</div>';
+  });
+  document.getElementById('chapterRows').innerHTML = chHTML || '<p style="color:#888;text-align:center;">暂无学习记录。打开知识页面开始学习后，这里会出现统计数据。</p>';
+
+  // Error list
+  if (data.errors.length === 0) {
+    document.getElementById('errorList').innerHTML = '<p style="color:#888;text-align:center;">暂无错题。做完综合测试后错题会自动出现在这里。</p>';
+  } else {
+    var eHTML = '';
+    data.errors.reverse().slice(0, 20).forEach(function(e, i) {
+      eHTML += '<div class="error-item"><strong>' + (i+1) + '.</strong> ' + e.question + '<br><span style="color:#888">你的答案：' + e.userAnswer + ' | 正确：' + e.correctAnswer + '</span></div>';
+    });
+    document.getElementById('errorList').innerHTML = eHTML;
+  }
+}
+
+function toggleDark() {
+  var btn = document.getElementById('darkBtn');
+  if (document.body.classList.toggle('dark')) { btn.textContent='☀️'; localStorage.setItem('epa_dark','1'); }
+  else { btn.textContent='🌙'; localStorage.setItem('epa_dark','0'); }
+}
+if (localStorage.getItem('epa_dark')==='1') { document.body.classList.add('dark'); document.getElementById('darkBtn').textContent='☀️'; }
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+[
+  {
+    "kc_id": "kc3.1",
+    "cognitive_level": "remember",
+    "difficulty": "basic",
+    "type": "choice",
+    "points": 4,
+    "question": "为什么 GPIO 不能直接驱动直流电机？",
+    "options": [
+      "GPIO 电压太高",
+      "GPIO 是模拟信号",
+      "GPIO 只能输出不能输入",
+      "GPIO 输出电流太小(几mA)，电机电流大(几A)"
+    ],
+    "answer": 3,
+    "explanation": "GPIO 输出电流几 mA~几十 mA，直流电机属大功率感性负载，工作电流数 A，启动/堵转更大。必须通过驱动芯片或 H 桥放大。",
+    "pitfall": "电机是大功率器件，且是感性负载，关断时有感应高压，必须配合续流保护。"
+  },
+  {
+    "kc_id": "kc3.2",
+    "cognitive_level": "apply",
+    "difficulty": "basic",
+    "type": "choice",
+    "points": 4,
+    "question": "H 桥实现电机正转时，导通哪两个开关？",
+    "options": [
+      "Q1 和 Q4",
+      "Q2 和 Q4",
+      "Q1 和 Q3",
+      "Q2 和 Q3"
+    ],
+    "answer": 0,
+    "explanation": "正转=左上(Q1)+右下(Q4)导通→电流：电源→Q1→电机(左+)→电机(右-)→Q4→GND。反转=右上(Q3)+左下(Q2)。",
+    "pitfall": "对角导通，换对角换方向。左上+右下=正，右上+左下=反。"
+  },
+  {
+    "kc_id": "kc3.2",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "H 桥电路中「直通」(Shoot-through)是指？",
+    "options": [
+      "电机两端短路",
+      "同侧上下管同时导通",
+      "四个开关全部断开",
+      "PWM 占空比 100%"
+    ],
+    "answer": 1,
+    "explanation": "直通：同侧上下管同时导通→电源直接短路→巨大电流（仅受 Rds(on) 限制）→烧毁晶体管。",
+    "pitfall": "同侧是关键——四个管同时断开是滑行停止，不构成直通。"
+  },
+  {
+    "kc_id": "kc3.2",
+    "cognitive_level": "apply",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "H 桥实现电机制动（快速停止）时，正确的操作是？",
+    "options": [
+      "四个开关全断开",
+      "导通下桥两管（Q2+Q4）短路电机两端",
+      "只导通一个开关",
+      "给 PWM 输入负值"
+    ],
+    "answer": 1,
+    "explanation": "制动：导通下桥两管→电机两端短路→运动转子反电动势→制动电流→快速制动。四管全断是滑行。",
+    "pitfall": "制动≠滑行。制动=两端短路借助反电动势快速停；滑行=悬空靠摩擦慢慢停。"
+  },
+  {
+    "kc_id": "kc3.2",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "H 桥用 PWM 调速时，典型控制方式是？",
+    "options": [
+      "下桥两管常闭，上桥一管常开另一管给 PWM",
+      "四个开关同时给 PWM",
+      "上桥两管常闭",
+      "四管全开"
+    ],
+    "answer": 0,
+    "explanation": "典型方式：Q2/Q3 关断，Q1 导通，Q4 输入 PWM。占空比↑→平均电压↑→转速↑。关键是避免直通。",
+    "pitfall": "PWM 可加在任一开关管上，只要保证不直通。"
+  },
+  {
+    "kc_id": "kc3.3",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "TB6612 电机驱动芯片的 STBY 引脚的作用是？",
+    "options": [
+      "PWM 调速输入",
+      "方向控制",
+      "待机/使能控制，必须拉高才能工作",
+      "电流检测输出"
+    ],
+    "answer": 2,
+    "explanation": "TB6612 STBY=Standby，拉高=工作，拉低=待机。常见调试陷阱：STBY 忘拉高→电机不转。",
+    "pitfall": "STBY 必须接高电平（或 GPIO 拉高），悬空状态不确定。"
+  },
+  {
+    "kc_id": "kc3.2",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "tf",
+    "points": 3,
+    "question": "H 桥电路中，同侧上下两个开关同时断开会产生直通短路。",
+    "options": [],
+    "answer": 1,
+    "explanation": "错误。同侧上下管同时断开是允许的（滑行停止）。直通是指同时「导通」。",
+    "pitfall": "同时断开 OK，同时导通炸。区分断开和导通。"
+  },
+  {
+    "kc_id": "kc3.3",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "tf",
+    "points": 3,
+    "question": "IR2104 半桥驱动器的自举电容在上管导通期间被充电。",
+    "options": [],
+    "answer": 1,
+    "explanation": "错误。自举电容在上管关断期间充电（源极为低），上管导通时放电提供高于源极的栅极电压。",
+    "pitfall": "自举电容：充电=上管关断时；放电=上管导通时。"
+  },
+  {
+    "kc_id": "kc3.2",
+    "cognitive_level": "remember",
+    "difficulty": "basic",
+    "type": "fill",
+    "points": 3,
+    "question": "H 桥四个并联在开关管旁的二极管称为____二极管，通常选用____二极管。",
+    "options": [],
+    "answer": [
+      [
+        "钳位",
+        "续流"
+      ],
+      [
+        "肖特基"
+      ]
+    ],
+    "explanation": "钳位/续流二极管在开关管关断时为电机线圈提供续流通路，防感应高压击穿开关管。肖特基反向恢复短、压降低。",
+    "pitfall": "NMOS 体二极管反向恢复差，需外加肖特基管。"
+  },
+  {
+    "kc_id": "kc3.3",
+    "cognitive_level": "apply",
+    "difficulty": "hard",
+    "type": "short",
+    "points": 8,
+    "question": "请解释 H 桥上管驱动面临什么特殊问题，自举电路如何解决，以及为什么上管不能 100% 占空比持续导通。",
+    "answer": -1,
+    "explanation": "问题：上管 NMOS 源极接电机（浮动），导通时源极≈VCC，栅极需高于 VCC 约 10V。解决：自举电容在上管关断时从 VCC 充电，上管导通时电容提供高于 VCC 的栅极电压。限制：上管持续导通→自举电容放空无机会充电→上管不完全导通→发热烧毁。PWM 通常上限约 95%。",
+    "pitfall": "要 100% 导通需用隔离电源或 P-MOS（上桥用 P 管无需自举但 Rds(on) 较大）。",
+    "options": []
+  }
+]

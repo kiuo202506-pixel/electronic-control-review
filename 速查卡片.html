@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>速查卡片 · 方舟电控</title>
+<style>
+:root { --bg: #fdf6e3; --ink: #2c2c2c; --card: #fef9ef; --card-border: #e8dcc8; --accent: #2563eb; --radius: 8px; }
+body.dark { --bg: #1a1a2e; --ink: #e0e0e0; --card: #252540; --card-border: #3d3d5c; }
+* { box-sizing: border-box; }
+body { font-family: "Microsoft YaHei", sans-serif; font-size: 13pt; line-height: 1.7; color: var(--ink); max-width: 900px; margin: auto; padding: 20px; background: var(--bg); }
+h1 { text-align: center; font-size: 1.6em; }
+.toolbar { display: flex; gap: 8px; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
+.toolbar a, .toolbar button { padding: 6px 14px; border-radius: var(--radius); border: 1px solid var(--card-border); background: var(--card); color: var(--ink); cursor: pointer; text-decoration: none; font-size: 0.9em; font-family: inherit; }
+.toolbar a:hover, .toolbar button:hover { background: var(--accent); color: #fff; }
+.tab-bar { display: flex; gap: 4px; justify-content: center; margin: 16px 0; flex-wrap: wrap; }
+.tab-btn { padding: 8px 18px; border: 1px solid var(--card-border); background: var(--card); color: var(--ink); border-radius: 20px; cursor: pointer; font-size: 0.9em; font-family: inherit; }
+.tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+.flash-card { background: var(--card); border: 2px solid var(--card-border); border-radius: var(--radius); padding: 16px; cursor: pointer; min-height: 120px; transition: transform 0.15s; position: relative; }
+.flash-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+.flash-card .front { display: block; }
+.flash-card .back { display: none; }
+.flash-card.flipped .front { display: none; }
+.flash-card.flipped .back { display: block; }
+.card-title { font-weight: 700; font-size: 1.05em; margin-bottom: 6px; color: var(--accent); }
+.card-formula { font-size: 1.15em; text-align: center; padding: 10px 0; font-family: "Cascadia Code", Consolas, monospace; }
+.card-tip { font-size: 0.82em; color: #888; margin-top: 8px; }
+.card-badge { position: absolute; top: 8px; right: 10px; font-size: 0.72em; padding: 2px 8px; border-radius: 10px; background: #fef3c7; color: #92400e; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<h1>速查卡片</h1>
+
+<div class="toolbar">
+  <a href="index.html">🏠 首页</a>
+  <a href="学习路线.html">📋 学习路线</a>
+  <a href="综合测试.html">📝 综合测试</a>
+  <button onclick="toggleDark()" id="darkBtn">🌙 夜间</button>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('formula')">📐 公式</button>
+  <button class="tab-btn" onclick="showTab('component')">🔧 元件</button>
+  <button class="tab-btn" onclick="showTab('pin')">📌 引脚</button>
+  <button class="tab-btn" onclick="showTab('abbr')">🔤 缩写</button>
+  <button class="tab-btn" onclick="showTab('pitfall')">⚠️ 易错</button>
+</div>
+
+<div class="card-grid" id="cardGrid"></div>
+
+<script>
+var ALL_CARDS = {
+  formula: [
+    {title:"欧姆定律", front:"U = I × R", back:"电压(V) = 电流(A) × 电阻(Ω)<br>变形：I = U/R, R = U/I", badge:"基础"},
+    {title:"功率公式", front:"P = U × I = I²R = U²/R", back:"三个形式等价。已知 I,R→用 I²R；已知 U,R→用 U²/R<br>单位：W（瓦特）", badge:"基础"},
+    {title:"PWM 频率", front:"Freq = CK_PSC / (PSC+1) / (ARR+1)", back:"72MHz/(71+1)/(19999+1) = 50Hz（舵机）<br><b>两个 +1 不能忘！</b>", badge:"高频"},
+    {title:"PWM 占空比", front:"Duty = CCR / (ARR+1)", back:"CCR=1500, ARR=19999 → 占空比 7.5% → 舵机 90°<br>CCR 只管占空比，ARR 管频率", badge:"高频"},
+    {title:"PID 公式", front:"u = Kp·e + Ki·Σe + Kd·(e(k)-e(k-1))", back:"e = Target − Actual<br>P=当前偏差 I=历史累积 D=变化趋势<br>整定顺序：先P→再I→最后D", badge:"必考"},
+    {title:"LDO 功耗", front:"P_loss = (Vin − Vout) × I", back:"12V→5V @0.5A → (12-5)×0.5 = <b>3.5W</b>（很烫！）<br>大压差大电流用 BUCK，不用 LDO", badge:"必考"},
+    {title:"编码器速度", front:"v = 2πr × count / (PPR × Δt)", back:"r=轮半径(m), count=Δt内脉冲增量<br>用差值法（新值−旧值），不用清零法", badge:"高频"},
+    {title:"串口传输时间", front:"t ≈ 字节数 × 10 / 波特率", back:"3KB@115200: 3072×10/115200 ≈ <b>0.267s</b><br>8N1格式每字节≈10bit", badge:"选择"},
+    {title:"LED 限流电阻", front:"R = (Vcc − Vf) / I", back:"3.3V, 红色LED Vf=2V, 目标10mA<br>R = (3.3−2)/0.01 = <b>130Ω</b>（取150Ω或220Ω）", badge:"计算"},
+    {title:"电阻分压", front:"Vout = Vin × R2 / (R1+R2)", back:"两个电阻串联，中间抽头电压按阻值比例分配", badge:"了解"},
+  ],
+  component: [
+    {title:"电阻 1002", front:"1002 = ?", back:"100 × 10² = <b>10kΩ</b><br>四位标注：前三数值×10^第四位", badge:"必考"},
+    {title:"电阻 1003", front:"1003 = ?", back:"100 × 10³ = <b>100kΩ</b>", badge:"必考"},
+    {title:"电阻 472", front:"472 = ?", back:"47 × 10² = <b>4.7kΩ</b><br>三位标注：前二数值×10^第三位", badge:"必考"},
+    {title:"电阻 100", front:"100 = ?", back:"<b>10Ω</b>（不是 100Ω！）<br>10×10⁰=10Ω。第三位是幂指数。<br>要 100Ω 写「101」", badge:"陷阱"},
+    {title:"电容 104", front:"104 = ?", back:"10 × 10⁴ pF = 100000pF = <b>100nF = 0.1μF</b><br>别当成 104pF！", badge:"必考"},
+    {title:"电容 106", front:"106 = ?", back:"10 × 10⁶ pF = <b>10μF</b>", badge:"必考"},
+    {title:"电容 105", front:"105 = ?", back:"10 × 10⁵ pF = <b>1μF</b>", badge:"了解"},
+    {title:"0Ω 电阻", front:"0Ω 电阻是 0 欧吗？", back:"<b>不是真的 0Ω</b>（实测 0.01~0.05Ω）<br>用途：跳线、隔离、调试、路径选择", badge:"选择"},
+  ],
+  pin: [
+    {title:"USART 引脚", front:"USART1 默认引脚", back:"TX = <b>PA9</b>, RX = <b>PA10</b><br>TX 接对方 RX，交叉接！", badge:"必考"},
+    {title:"I2C 引脚", front:"I2C1 默认引脚", back:"SCL = <b>PB6</b>, SDA = <b>PB7</b><br>需要外接 4.7kΩ 上拉电阻", badge:"必考"},
+    {title:"TIM2 通道", front:"TIM2 引脚映射", back:"CH1=<b>PA0</b> CH2=<b>PA1</b><br>CH3=<b>PA2</b> CH4=<b>PA3</b><br>PWM/编码器必须接对应通道", badge:"引脚"},
+    {title:"TIM3 通道", front:"TIM3 引脚映射", back:"CH1=<b>PA6</b> CH2=<b>PA7</b><br>CH3=PB0 CH4=PB1", badge:"引脚"},
+    {title:"SPI1 引脚", front:"SPI1 默认引脚", back:"SCK=<b>PA5</b> MOSI=<b>PA7</b><br>MISO=<b>PA6</b> CS=任意GPIO", badge:"引脚"},
+    {title:"SWD 引脚", front:"下载调试接口", back:"SWCLK + SWDIO + GND 三根线<br>比 JTAG（4~5线）省引脚", badge:"基础"},
+  ],
+  abbr: [
+    {title:"GPIO", front:"General Purpose<br>Input Output", back:"通用输入输出口<br>8 种模式，最基础的引脚功能", badge:""},
+    {title:"TIM", front:"Timer", back:"定时器<br>定时中断 · PWM · 输入捕获 · 编码器", badge:""},
+    {title:"NVIC", front:"Nested Vectored<br>Interrupt Controller", back:"嵌套向量中断控制器<br>管理中断优先级和嵌套", badge:""},
+    {title:"EXTI", front:"External Interrupt", back:"外部中断<br>检测 GPIO 边沿变化触发中断", badge:""},
+    {title:"USART", front:"Universal Sync/Async<br>Receiver Transmitter", back:"通用同步/异步收发器（串口）<br>TX/RX 两根线，全双工异步", badge:""},
+    {title:"I2C", front:"Inter-Integrated<br>Circuit", back:"集成电路间总线<br>SCL/SDA 两根线，同步半双工", badge:""},
+    {title:"SPI", front:"Serial Peripheral<br>Interface", back:"串行外设接口<br>SCK/MOSI/MISO/CS 四线，同步全双工", badge:""},
+    {title:"CAN", front:"Controller<br>Area Network", back:"控制器局域网<br>CAN_H/CAN_L 差分信号，抗干扰强", badge:""},
+    {title:"ADC", front:"Analog-to-Digital<br>Converter", back:"模数转换器<br>12位，0~3.3V → 0~4095", badge:""},
+    {title:"DMA", front:"Direct Memory<br>Access", back:"直接存储器访问<br>数据自动搬运，不占 CPU", badge:""},
+    {title:"PWM", front:"Pulse Width<br>Modulation", back:"脉冲宽度调制<br>调占空比=调平均电压/亮度/速度/角度", badge:""},
+    {title:"PID", front:"Proportional<br>Integral Derivative", back:"比例·积分·微分控制<br>P=当前 I=历史 D=趋势", badge:""},
+  ],
+  pitfall: [
+    {title:"GPIO 不能驱动电机", front:"为什么？", back:"GPIO 输出仅十几 mA<br>电机需要几 A + 感性反电动势<br>必须通过驱动芯片/H桥", badge:"必考"},
+    {title:"I2C 必须上拉", front:"为什么？", back:"I2C 用开漏输出——只能拉低<br>高电平全靠上拉电阻（4.7kΩ）<br>忘了上拉→通信失败", badge:"必考"},
+    {title:"TX/RX 要交叉", front:"怎么接？", back:"A的TX → B的RX<br>A的RX ← B的TX<br>+ GND 共地<br>TX接TX→不通！", badge:"必考"},
+    {title:"急停串主回路", front:"急停接哪里？", back:"急停必须串在电源主回路里<br>只接GPIO=假急停<br>MCU死机时电机照样转", badge:"必考"},
+    {title:"电容 100nF+10μF", front:"为什么成对？", back:"小电容=快刀手（高频）<br>大电容=大水库（低频）<br>一颗22μF替代→高频失效", badge:"高频"},
+    {title:"PSC+1 和 ARR+1", front:"最容易忘的坑", back:"Freq=72M/(PSC+1)/(ARR+1)<br>两个 +1 都不能少<br>因为计数器从0开始数", badge:"计算"},
+    {title:"编码器清零陷阱", front:"读后不清零？", back:"Encoder_Get() 读CNT→归零<br>不清零下次读的是累积值→速度翻倍<br>差值法是更稳健的替代", badge:"程序"},
+  ]
+};
+
+function showTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+  event.target.classList.add('active');
+  renderCards(tab);
+}
+
+function renderCards(tab) {
+  var cards = ALL_CARDS[tab] || [];
+  var html = '';
+  cards.forEach(function(c, i) {
+    html += '<div class="flash-card" onclick="this.classList.toggle(\'flipped\')" id="card_' + tab + '_' + i + '">';
+    if (c.badge) html += '<span class="card-badge">' + c.badge + '</span>';
+    html += '<div class="front">';
+    html += '<div class="card-title">' + c.title + '</div>';
+    html += '<div class="card-formula">' + c.front + '</div>';
+    html += '<div class="card-tip">👆 点击翻转查看解释</div>';
+    html += '</div>';
+    html += '<div class="back">';
+    html += '<div class="card-title">' + c.title + '</div>';
+    html += '<div style="line-height:1.9;">' + c.back + '</div>';
+    html += '<div class="card-tip">👆 点击翻回</div>';
+    html += '</div></div>';
+  });
+  document.getElementById('cardGrid').innerHTML = html;
+}
+
+// Init
+renderCards('formula');
+
+function toggleDark() {
+  var btn = document.getElementById('darkBtn');
+  if (document.body.classList.toggle('dark')) {
+    btn.textContent = '☀️ 日间'; localStorage.setItem('epa_dark', '1');
+  } else {
+    btn.textContent = '🌙 夜间'; localStorage.setItem('epa_dark', '0');
+  }
+}
+if (localStorage.getItem('epa_dark') === '1') {
+  document.body.classList.add('dark');
+  document.getElementById('darkBtn').textContent = '☀️ 日间';
+}
+</script>
+<script src="epa-nav.js"></script>
+</body>
+</html>

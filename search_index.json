@@ -1,0 +1,889 @@
+[
+  {
+    "type": "kc",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "一、电压、电流、电阻、功率——电路的四个基本量 必考",
+    "snippet": "一、电压、电流、电阻、功率——电路的四个基本量 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "二、电阻——给电子设\"减速带\" 必考",
+    "snippet": "二、电阻——给电子设\"减速带\" 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "三、电容——电路里的\"缓冲池\" 必考",
+    "snippet": "三、电容——电路里的\"缓冲池\" 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "四、电感——电容的\"镜像兄弟\" 重点",
+    "snippet": "四、电感——电容的\"镜像兄弟\" 重点"
+  },
+  {
+    "type": "kc",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "五、二极管——电流的\"单向门\" 必考",
+    "snippet": "五、二极管——电流的\"单向门\" 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "六、BJT 三极管——用小电流控制大电流 必考",
+    "snippet": "六、BJT 三极管——用小电流控制大电流 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "七、MOS 管——用电压控制电流的\"电子开关\" 必考",
+    "snippet": "七、MOS 管——用电压控制电流的\"电子开关\" 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "八、BUCK 与 LDO——两种降压方案，选错就发烫 必考",
+    "snippet": "八、BUCK 与 LDO——两种降压方案，选错就发烫 必考"
+  },
+  {
+    "type": "question",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "Q1: 以下关于电压、电流、电阻、功率的关系，正确的是？",
+    "snippet": "以下关于电压、电流、电阻、功率的关系，正确的是？",
+    "q_type": "choice",
+    "q_index": 0
+  },
+  {
+    "type": "question",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "Q2: 一个 12V 电源给 6Ω 负载供电，负载消耗的功率是多少？",
+    "snippet": "一个 12V 电源给 6Ω 负载供电，负载消耗的功率是多少？",
+    "q_type": "choice",
+    "q_index": 1
+  },
+  {
+    "type": "question",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "Q3: 贴片电阻标注「1002」的阻值是？",
+    "snippet": "贴片电阻标注「1002」的阻值是？",
+    "q_type": "choice",
+    "q_index": 2
+  },
+  {
+    "type": "question",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "Q4: 0Ω 电阻在电路中的作用是？",
+    "snippet": "0Ω 电阻在电路中的作用是？",
+    "q_type": "choice",
+    "q_index": 3
+  },
+  {
+    "type": "question",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "Q5: 电容标注「104」的容量是？",
+    "snippet": "电容标注「104」的容量是？",
+    "q_type": "choice",
+    "q_index": 4
+  },
+  {
+    "type": "question",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "Q6: 以下哪种电容器有极性，接反会损坏？",
+    "snippet": "以下哪种电容器有极性，接反会损坏？",
+    "q_type": "choice",
+    "q_index": 5
+  },
+  {
+    "type": "question",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "Q7: 电源引脚旁通常并联 100nF 和 10μF 两个电容，原因是？",
+    "snippet": "电源引脚旁通常并联 100nF 和 10μF 两个电容，原因是？",
+    "q_type": "choice",
+    "q_index": 6
+  },
+  {
+    "type": "question",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "Q8: 电感的额定电流 Irat 如何确定？",
+    "snippet": "电感的额定电流 Irat 如何确定？",
+    "q_type": "choice",
+    "q_index": 7
+  },
+  {
+    "type": "question",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "Q9: 以下哪种二极管最适合用于电机的续流保护？",
+    "snippet": "以下哪种二极管最适合用于电机的续流保护？",
+    "q_type": "choice",
+    "q_index": 8
+  },
+  {
+    "type": "question",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "Q10: TVS 和稳压二极管的主要区别是？",
+    "snippet": "TVS 和稳压二极管的主要区别是？",
+    "q_type": "choice",
+    "q_index": 9
+  },
+  {
+    "type": "question",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "Q11: BJT 处于饱和区时，发射结正偏、集电结反偏，且 I_C=βI_B。",
+    "snippet": "BJT 处于饱和区时，发射结正偏、集电结反偏，且 I_C=βI_B。",
+    "q_type": "tf",
+    "q_index": 10
+  },
+  {
+    "type": "question",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "Q12: MOS 管是电压控制型器件，栅极几乎不取直流电流。",
+    "snippet": "MOS 管是电压控制型器件，栅极几乎不取直流电流。",
+    "q_type": "tf",
+    "q_index": 11
+  },
+  {
+    "type": "question",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "Q13: 机器人电池 12V，STM32 需要 3.3V/200mA。方案 A：直接用 LDO 从 12V 降到 3.3V；方案 ",
+    "snippet": "机器人电池 12V，STM32 需要 3.3V/200mA。方案 A：直接用 LDO 从 12V 降到 3.3V；方案 B：先用 BUCK 从 12V 降到 5V，再用 LDO 从 5V 降到 3.3V。请计算两种方案中 LDO 的功耗并分析优劣。",
+    "q_type": "calc",
+    "q_index": 12
+  },
+  {
+    "type": "question",
+    "chapter": "第一讲 基础电路",
+    "file": "第一讲 基础电路.html",
+    "title": "Q14: 请对比普通二极管、肖特基二极管、稳压二极管、TVS 四种器件的工作原理、关键特性和在方舟机器人中的典型应用场景。",
+    "snippet": "请对比普通二极管、肖特基二极管、稳压二极管、TVS 四种器件的工作原理、关键特性和在方舟机器人中的典型应用场景。",
+    "q_type": "essay",
+    "q_index": 13
+  },
+  {
+    "type": "kc",
+    "chapter": "第二讲 STM32与最小系统",
+    "file": "第二讲 STM32与最小系统.html",
+    "title": "一、STM32 是什么——机器人身上的\"小电脑\" 必考",
+    "snippet": "一、STM32 是什么——机器人身上的\"小电脑\" 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第二讲 STM32与最小系统",
+    "file": "第二讲 STM32与最小系统.html",
+    "title": "二、Keil 工程结构——代码住在哪？ 必考",
+    "snippet": "二、Keil 工程结构——代码住在哪？ 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第二讲 STM32与最小系统",
+    "file": "第二讲 STM32与最小系统.html",
+    "title": "三、单片机最小系统板——芯片活命需要什么？ 必考",
+    "snippet": "三、单片机最小系统板——芯片活命需要什么？ 必考"
+  },
+  {
+    "type": "question",
+    "chapter": "第二讲 STM32与最小系统",
+    "file": "第二讲 STM32与最小系统.html",
+    "title": "Q1: STM32F103C8T6 的主频和供电电压是？",
+    "snippet": "STM32F103C8T6 的主频和供电电压是？",
+    "q_type": "choice",
+    "q_index": 0
+  },
+  {
+    "type": "question",
+    "chapter": "第二讲 STM32与最小系统",
+    "file": "第二讲 STM32与最小系统.html",
+    "title": "Q2: Keil 工程中 startup_xx.s 文件的作用是？",
+    "snippet": "Keil 工程中 startup_xx.s 文件的作用是？",
+    "q_type": "choice",
+    "q_index": 1
+  },
+  {
+    "type": "question",
+    "chapter": "第二讲 STM32与最小系统",
+    "file": "第二讲 STM32与最小系统.html",
+    "title": "Q3: Keil 新建 STM32 工程时，必须在 Define 里添加的宏是？",
+    "snippet": "Keil 新建 STM32 工程时，必须在 Define 里添加的宏是？",
+    "q_type": "choice",
+    "q_index": 2
+  },
+  {
+    "type": "question",
+    "chapter": "第二讲 STM32与最小系统",
+    "file": "第二讲 STM32与最小系统.html",
+    "title": "Q4: 单片机最小系统板的启动四步顺序是？",
+    "snippet": "单片机最小系统板的启动四步顺序是？",
+    "q_type": "choice",
+    "q_index": 3
+  },
+  {
+    "type": "question",
+    "chapter": "第二讲 STM32与最小系统",
+    "file": "第二讲 STM32与最小系统.html",
+    "title": "Q5: STM32 的 SWD 下载调试接口需要几根线？",
+    "snippet": "STM32 的 SWD 下载调试接口需要几根线？",
+    "q_type": "choice",
+    "q_index": 4
+  },
+  {
+    "type": "question",
+    "chapter": "第二讲 STM32与最小系统",
+    "file": "第二讲 STM32与最小系统.html",
+    "title": "Q6: STM32 最小系统板的六个电路模块不包括以下哪项？",
+    "snippet": "STM32 最小系统板的六个电路模块不包括以下哪项？",
+    "q_type": "choice",
+    "q_index": 5
+  },
+  {
+    "type": "question",
+    "chapter": "第二讲 STM32与最小系统",
+    "file": "第二讲 STM32与最小系统.html",
+    "title": "Q7: STM32F103C8T6 中的「8」表示 Flash 容量为____KB。",
+    "snippet": "STM32F103C8T6 中的「8」表示 Flash 容量为____KB。",
+    "q_type": "fill",
+    "q_index": 6
+  },
+  {
+    "type": "question",
+    "chapter": "第二讲 STM32与最小系统",
+    "file": "第二讲 STM32与最小系统.html",
+    "title": "Q8: Keil 工程三层架构中，用户代码放在____层，外设库函数放在____层。",
+    "snippet": "Keil 工程三层架构中，用户代码放在____层，外设库函数放在____层。",
+    "q_type": "fill",
+    "q_index": 7
+  },
+  {
+    "type": "question",
+    "chapter": "第二讲 STM32与最小系统",
+    "file": "第二讲 STM32与最小系统.html",
+    "title": "Q9: STM32 的 HSE 通常使用____MHz 晶振，LSE 使用____KHz 晶振用于 RTC。",
+    "snippet": "STM32 的 HSE 通常使用____MHz 晶振，LSE 使用____KHz 晶振用于 RTC。",
+    "q_type": "fill",
+    "q_index": 8
+  },
+  {
+    "type": "question",
+    "chapter": "第二讲 STM32与最小系统",
+    "file": "第二讲 STM32与最小系统.html",
+    "title": "Q10: 请列出 STM32 新建 Keil 工程必须完成的四个关键配置步骤，并说明每步遗漏的后果。",
+    "snippet": "请列出 STM32 新建 Keil 工程必须完成的四个关键配置步骤，并说明每步遗漏的后果。",
+    "q_type": "short",
+    "q_index": 9
+  },
+  {
+    "type": "question",
+    "chapter": "第二讲 STM32与最小系统",
+    "file": "第二讲 STM32与最小系统.html",
+    "title": "Q11: 请画出 STM32 最小系统板的完整框图，标注六个电路模块、关键参数（电压/频率），并说明各模块的作用。",
+    "snippet": "请画出 STM32 最小系统板的完整框图，标注六个电路模块、关键参数（电压/频率），并说明各模块的作用。",
+    "q_type": "comprehensive",
+    "q_index": 10
+  },
+  {
+    "type": "kc",
+    "chapter": "第三讲 电机驱动与H桥",
+    "file": "第三讲 电机驱动与H桥.html",
+    "title": "一、直流电机——机器人身上的\"肌肉\" 必考",
+    "snippet": "一、直流电机——机器人身上的\"肌肉\" 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第三讲 电机驱动与H桥",
+    "file": "第三讲 电机驱动与H桥.html",
+    "title": "二、H 桥——怎么让电机正转反转？ 必考",
+    "snippet": "二、H 桥——怎么让电机正转反转？ 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第三讲 电机驱动与H桥",
+    "file": "第三讲 电机驱动与H桥.html",
+    "title": "三、集成驱动芯片——不用自己搭 H 桥 重点",
+    "snippet": "三、集成驱动芯片——不用自己搭 H 桥 重点"
+  },
+  {
+    "type": "question",
+    "chapter": "第三讲 电机驱动与H桥",
+    "file": "第三讲 电机驱动与H桥.html",
+    "title": "Q1: 为什么 GPIO 不能直接驱动直流电机？",
+    "snippet": "为什么 GPIO 不能直接驱动直流电机？",
+    "q_type": "choice",
+    "q_index": 0
+  },
+  {
+    "type": "question",
+    "chapter": "第三讲 电机驱动与H桥",
+    "file": "第三讲 电机驱动与H桥.html",
+    "title": "Q2: H 桥实现电机正转时，导通哪两个开关？",
+    "snippet": "H 桥实现电机正转时，导通哪两个开关？",
+    "q_type": "choice",
+    "q_index": 1
+  },
+  {
+    "type": "question",
+    "chapter": "第三讲 电机驱动与H桥",
+    "file": "第三讲 电机驱动与H桥.html",
+    "title": "Q3: H 桥电路中「直通」(Shoot-through)是指？",
+    "snippet": "H 桥电路中「直通」(Shoot-through)是指？",
+    "q_type": "choice",
+    "q_index": 2
+  },
+  {
+    "type": "question",
+    "chapter": "第三讲 电机驱动与H桥",
+    "file": "第三讲 电机驱动与H桥.html",
+    "title": "Q4: H 桥实现电机制动（快速停止）时，正确的操作是？",
+    "snippet": "H 桥实现电机制动（快速停止）时，正确的操作是？",
+    "q_type": "choice",
+    "q_index": 3
+  },
+  {
+    "type": "question",
+    "chapter": "第三讲 电机驱动与H桥",
+    "file": "第三讲 电机驱动与H桥.html",
+    "title": "Q5: H 桥用 PWM 调速时，典型控制方式是？",
+    "snippet": "H 桥用 PWM 调速时，典型控制方式是？",
+    "q_type": "choice",
+    "q_index": 4
+  },
+  {
+    "type": "question",
+    "chapter": "第三讲 电机驱动与H桥",
+    "file": "第三讲 电机驱动与H桥.html",
+    "title": "Q6: TB6612 电机驱动芯片的 STBY 引脚的作用是？",
+    "snippet": "TB6612 电机驱动芯片的 STBY 引脚的作用是？",
+    "q_type": "choice",
+    "q_index": 5
+  },
+  {
+    "type": "question",
+    "chapter": "第三讲 电机驱动与H桥",
+    "file": "第三讲 电机驱动与H桥.html",
+    "title": "Q7: H 桥电路中，同侧上下两个开关同时断开会产生直通短路。",
+    "snippet": "H 桥电路中，同侧上下两个开关同时断开会产生直通短路。",
+    "q_type": "tf",
+    "q_index": 6
+  },
+  {
+    "type": "question",
+    "chapter": "第三讲 电机驱动与H桥",
+    "file": "第三讲 电机驱动与H桥.html",
+    "title": "Q8: IR2104 半桥驱动器的自举电容在上管导通期间被充电。",
+    "snippet": "IR2104 半桥驱动器的自举电容在上管导通期间被充电。",
+    "q_type": "tf",
+    "q_index": 7
+  },
+  {
+    "type": "question",
+    "chapter": "第三讲 电机驱动与H桥",
+    "file": "第三讲 电机驱动与H桥.html",
+    "title": "Q9: H 桥四个并联在开关管旁的二极管称为____二极管，通常选用____二极管。",
+    "snippet": "H 桥四个并联在开关管旁的二极管称为____二极管，通常选用____二极管。",
+    "q_type": "fill",
+    "q_index": 8
+  },
+  {
+    "type": "question",
+    "chapter": "第三讲 电机驱动与H桥",
+    "file": "第三讲 电机驱动与H桥.html",
+    "title": "Q10: 请解释 H 桥上管驱动面临什么特殊问题，自举电路如何解决，以及为什么上管不能 100% 占空比持续导通。",
+    "snippet": "请解释 H 桥上管驱动面临什么特殊问题，自举电路如何解决，以及为什么上管不能 100% 占空比持续导通。",
+    "q_type": "short",
+    "q_index": 9
+  },
+  {
+    "type": "kc",
+    "chapter": "第四讲 STM32外设与通信",
+    "file": "第四讲 STM32外设与通信.html",
+    "title": "一、GPIO——单片机和外界的\"握手\" 必考",
+    "snippet": "一、GPIO——单片机和外界的\"握手\" 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第四讲 STM32外设与通信",
+    "file": "第四讲 STM32外设与通信.html",
+    "title": "二、中断——CPU 怎么处理\"突发事件\"？ 必考",
+    "snippet": "二、中断——CPU 怎么处理\"突发事件\"？ 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第四讲 STM32外设与通信",
+    "file": "第四讲 STM32外设与通信.html",
+    "title": "三、定时器与 PWM——精确控制时间和波形 必考",
+    "snippet": "三、定时器与 PWM——精确控制时间和波形 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第四讲 STM32外设与通信",
+    "file": "第四讲 STM32外设与通信.html",
+    "title": "四、ADC——把真实世界的电压变成数字 必考",
+    "snippet": "四、ADC——把真实世界的电压变成数字 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第四讲 STM32外设与通信",
+    "file": "第四讲 STM32外设与通信.html",
+    "title": "五、四种通信协议——谁和谁怎么说话？ 必考",
+    "snippet": "五、四种通信协议——谁和谁怎么说话？ 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第四讲 STM32外设与通信",
+    "file": "第四讲 STM32外设与通信.html",
+    "title": "六、DMA、看门狗与 RTC 高频",
+    "snippet": "六、DMA、看门狗与 RTC 高频"
+  },
+  {
+    "type": "question",
+    "chapter": "第四讲 STM32外设与通信",
+    "file": "第四讲 STM32外设与通信.html",
+    "title": "Q1: GPIO 配置为开漏输出时，以下说法正确的是？",
+    "snippet": "GPIO 配置为开漏输出时，以下说法正确的是？",
+    "q_type": "choice",
+    "q_index": 0
+  },
+  {
+    "type": "question",
+    "chapter": "第四讲 STM32外设与通信",
+    "file": "第四讲 STM32外设与通信.html",
+    "title": "Q2: NVIC 中抢占优先级和响应优先级的区别是？",
+    "snippet": "NVIC 中抢占优先级和响应优先级的区别是？",
+    "q_type": "choice",
+    "q_index": 1
+  },
+  {
+    "type": "question",
+    "chapter": "第四讲 STM32外设与通信",
+    "file": "第四讲 STM32外设与通信.html",
+    "title": "Q3: STM32 定时器时钟 72MHz，要输出 1kHz PWM，设 PSC=71，则 ARR 应为？",
+    "snippet": "STM32 定时器时钟 72MHz，要输出 1kHz PWM，设 PSC=71，则 ARR 应为？",
+    "q_type": "choice",
+    "q_index": 2
+  },
+  {
+    "type": "question",
+    "chapter": "第四讲 STM32外设与通信",
+    "file": "第四讲 STM32外设与通信.html",
+    "title": "Q4: 舵机控制 PWM 的典型周期和高电平范围是？",
+    "snippet": "舵机控制 PWM 的典型周期和高电平范围是？",
+    "q_type": "choice",
+    "q_index": 3
+  },
+  {
+    "type": "question",
+    "chapter": "第四讲 STM32外设与通信",
+    "file": "第四讲 STM32外设与通信.html",
+    "title": "Q5: STM32F103C8T6 的 ADC 是多少位的？",
+    "snippet": "STM32F103C8T6 的 ADC 是多少位的？",
+    "q_type": "choice",
+    "q_index": 4
+  },
+  {
+    "type": "question",
+    "chapter": "第四讲 STM32外设与通信",
+    "file": "第四讲 STM32外设与通信.html",
+    "title": "Q6: 以下关于通信协议的描述，错误的是？",
+    "snippet": "以下关于通信协议的描述，错误的是？",
+    "q_type": "choice",
+    "q_index": 5
+  },
+  {
+    "type": "question",
+    "chapter": "第四讲 STM32外设与通信",
+    "file": "第四讲 STM32外设与通信.html",
+    "title": "Q7: I2C 总线的 SCL 和 SDA 为什么必须配置为开漏输出并加上拉？",
+    "snippet": "I2C 总线的 SCL 和 SDA 为什么必须配置为开漏输出并加上拉？",
+    "q_type": "choice",
+    "q_index": 6
+  },
+  {
+    "type": "question",
+    "chapter": "第四讲 STM32外设与通信",
+    "file": "第四讲 STM32外设与通信.html",
+    "title": "Q8: STM32 ADC 总转换时间 = 采样时间 + ____个 ADC 周期。",
+    "snippet": "STM32 ADC 总转换时间 = 采样时间 + ____个 ADC 周期。",
+    "q_type": "fill",
+    "q_index": 7
+  },
+  {
+    "type": "question",
+    "chapter": "第四讲 STM32外设与通信",
+    "file": "第四讲 STM32外设与通信.html",
+    "title": "Q9: USART 波特率公式：波特率 = fPCLK / (____ × DIV)。",
+    "snippet": "USART 波特率公式：波特率 = fPCLK / (____ × DIV)。",
+    "q_type": "fill",
+    "q_index": 8
+  },
+  {
+    "type": "question",
+    "chapter": "第四讲 STM32外设与通信",
+    "file": "第四讲 STM32外设与通信.html",
+    "title": "Q10: I2C 通信的 SCL 和 SDA 通常外接____kΩ 左右的上拉电阻。",
+    "snippet": "I2C 通信的 SCL 和 SDA 通常外接____kΩ 左右的上拉电阻。",
+    "q_type": "fill",
+    "q_index": 9
+  },
+  {
+    "type": "question",
+    "chapter": "第四讲 STM32外设与通信",
+    "file": "第四讲 STM32外设与通信.html",
+    "title": "Q11: STM32 定时器时钟 72MHz，要求输出 50Hz、占空比 7.5% 的舵机控制信号。请设计 PSC 和 ARR，并",
+    "snippet": "STM32 定时器时钟 72MHz，要求输出 50Hz、占空比 7.5% 的舵机控制信号。请设计 PSC 和 ARR，并计算 CCR。",
+    "q_type": "calc",
+    "q_index": 10
+  },
+  {
+    "type": "question",
+    "chapter": "第四讲 STM32外设与通信",
+    "file": "第四讲 STM32外设与通信.html",
+    "title": "Q12: 从引脚数、时钟方式、双工模式、电平类型、设备拓扑五个维度对比 USART/I2C/SPI/CAN 四种通信协议，并说明方",
+    "snippet": "从引脚数、时钟方式、双工模式、电平类型、设备拓扑五个维度对比 USART/I2C/SPI/CAN 四种通信协议，并说明方舟机器人中各协议适用场景。",
+    "q_type": "essay",
+    "q_index": 11
+  },
+  {
+    "type": "kc",
+    "chapter": "第五讲 底盘控制",
+    "file": "第五讲 底盘控制.html",
+    "title": "一、四种底盘——机器人怎么走？ 必考",
+    "snippet": "一、四种底盘——机器人怎么走？ 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第五讲 底盘控制",
+    "file": "第五讲 底盘控制.html",
+    "title": "二、差速底盘——最简单也最常用 必考",
+    "snippet": "二、差速底盘——最简单也最常用 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第五讲 底盘控制",
+    "file": "第五讲 底盘控制.html",
+    "title": "四、阿克曼转向——像汽车一样转弯 重点",
+    "snippet": "四、阿克曼转向——像汽车一样转弯 重点"
+  },
+  {
+    "type": "question",
+    "chapter": "第五讲 底盘控制",
+    "file": "第五讲 底盘控制.html",
+    "title": "Q1: 以下哪种底盘结构可以实现全向移动（可沿任意方向平移）？",
+    "snippet": "以下哪种底盘结构可以实现全向移动（可沿任意方向平移）？",
+    "q_type": "choice",
+    "q_index": 0
+  },
+  {
+    "type": "question",
+    "chapter": "第五讲 底盘控制",
+    "file": "第五讲 底盘控制.html",
+    "title": "Q2: 差速底盘如何实现右转？",
+    "snippet": "差速底盘如何实现右转？",
+    "q_type": "choice",
+    "q_index": 1
+  },
+  {
+    "type": "question",
+    "chapter": "第五讲 底盘控制",
+    "file": "第五讲 底盘控制.html",
+    "title": "Q3: 差速底盘里程计中，角度为何推荐用 IMU 而非编码器差值？",
+    "snippet": "差速底盘里程计中，角度为何推荐用 IMU 而非编码器差值？",
+    "q_type": "choice",
+    "q_index": 2
+  },
+  {
+    "type": "question",
+    "chapter": "第五讲 底盘控制",
+    "file": "第五讲 底盘控制.html",
+    "title": "Q4: 麦克纳姆轮底盘实现纯横向移动时，四轮的运动状态是？",
+    "snippet": "麦克纳姆轮底盘实现纯横向移动时，四轮的运动状态是？",
+    "q_type": "choice",
+    "q_index": 3
+  },
+  {
+    "type": "question",
+    "chapter": "第五讲 底盘控制",
+    "file": "第五讲 底盘控制.html",
+    "title": "Q5: 全向轮底盘中，三轮全向轮的三个轮子通常以____形布置，轮轴与X轴夹角θ=____°。",
+    "snippet": "全向轮底盘中，三轮全向轮的三个轮子通常以____形布置，轮轴与X轴夹角θ=____°。",
+    "q_type": "fill",
+    "q_index": 4
+  },
+  {
+    "type": "question",
+    "chapter": "第五讲 底盘控制",
+    "file": "第五讲 底盘控制.html",
+    "title": "Q6: 阿克曼转向的核心特征是？",
+    "snippet": "阿克曼转向的核心特征是？",
+    "q_type": "choice",
+    "q_index": 5
+  },
+  {
+    "type": "question",
+    "chapter": "第五讲 底盘控制",
+    "file": "第五讲 底盘控制.html",
+    "title": "Q7: 差速底盘的位置积分中，角度 θ 通常用两轮编码器差值来估算。",
+    "snippet": "差速底盘的位置积分中，角度 θ 通常用两轮编码器差值来估算。",
+    "q_type": "tf",
+    "q_index": 6
+  },
+  {
+    "type": "question",
+    "chapter": "第五讲 底盘控制",
+    "file": "第五讲 底盘控制.html",
+    "title": "Q8: 差速底盘车身中心速度 V_car = (V_left ____ V_right) / 2。",
+    "snippet": "差速底盘车身中心速度 V_car = (V_left ____ V_right) / 2。",
+    "q_type": "fill",
+    "q_index": 7
+  },
+  {
+    "type": "question",
+    "chapter": "第五讲 底盘控制",
+    "file": "第五讲 底盘控制.html",
+    "title": "Q9: 差速底盘，轮子半径 r=50mm，轮距 d=200mm。左轮 PPR=1000，0.1s 内左轮读数增 500、右轮增 ",
+    "snippet": "差速底盘，轮子半径 r=50mm，轮距 d=200mm。左轮 PPR=1000，0.1s 内左轮读数增 500、右轮增 550。求左轮速、右轮速、车身速度、车身角速度，及 0.1s 内转过的角度。",
+    "q_type": "calc",
+    "q_index": 8
+  },
+  {
+    "type": "kc",
+    "chapter": "第六讲 编码器与PID",
+    "file": "第六讲 编码器与PID.html",
+    "title": "一、编码器——电机的\"里程表\" 必考",
+    "snippet": "一、编码器——电机的\"里程表\" 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第六讲 编码器与PID",
+    "file": "第六讲 编码器与PID.html",
+    "title": "二、PID 控制——让电机自己\"跟上来\" 必考",
+    "snippet": "二、PID 控制——让电机自己\"跟上来\" 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第六讲 编码器与PID",
+    "file": "第六讲 编码器与PID.html",
+    "title": "三、速度闭环——把编码器和 PID 串起来 必考",
+    "snippet": "三、速度闭环——把编码器和 PID 串起来 必考"
+  },
+  {
+    "type": "question",
+    "chapter": "第六讲 编码器与PID",
+    "file": "第六讲 编码器与PID.html",
+    "title": "Q1: 霍尔编码器通过什么原理工作？",
+    "snippet": "霍尔编码器通过什么原理工作？",
+    "q_type": "choice",
+    "q_index": 0
+  },
+  {
+    "type": "question",
+    "chapter": "第六讲 编码器与PID",
+    "file": "第六讲 编码器与PID.html",
+    "title": "Q2: 霍尔编码器正转时，A 相上升沿时 B 相的电平是？",
+    "snippet": "霍尔编码器正转时，A 相上升沿时 B 相的电平是？",
+    "q_type": "choice",
+    "q_index": 1
+  },
+  {
+    "type": "question",
+    "chapter": "第六讲 编码器与PID",
+    "file": "第六讲 编码器与PID.html",
+    "title": "Q3: PID 控制器中，仅用 P 控制时系统存在什么固有问题？",
+    "snippet": "PID 控制器中，仅用 P 控制时系统存在什么固有问题？",
+    "q_type": "choice",
+    "q_index": 2
+  },
+  {
+    "type": "question",
+    "chapter": "第六讲 编码器与PID",
+    "file": "第六讲 编码器与PID.html",
+    "title": "Q4: PID 中 I（积分）项的作用是？",
+    "snippet": "PID 中 I（积分）项的作用是？",
+    "q_type": "choice",
+    "q_index": 3
+  },
+  {
+    "type": "question",
+    "chapter": "第六讲 编码器与PID",
+    "file": "第六讲 编码器与PID.html",
+    "title": "Q5: PID 参数工程整定的正确顺序是？",
+    "snippet": "PID 参数工程整定的正确顺序是？",
+    "q_type": "choice",
+    "q_index": 4
+  },
+  {
+    "type": "question",
+    "chapter": "第六讲 编码器与PID",
+    "file": "第六讲 编码器与PID.html",
+    "title": "Q6: 关于 PID 参数，以下说法错误的是？",
+    "snippet": "关于 PID 参数，以下说法错误的是？",
+    "q_type": "choice",
+    "q_index": 5
+  },
+  {
+    "type": "question",
+    "chapter": "第六讲 编码器与PID",
+    "file": "第六讲 编码器与PID.html",
+    "title": "Q7: PID 控制公式 u(k) = Kp×e(k) + Ki×Σe(j) + Kd×[____]。",
+    "snippet": "PID 控制公式 u(k) = Kp×e(k) + Ki×Σe(j) + Kd×[____]。",
+    "q_type": "fill",
+    "q_index": 6
+  },
+  {
+    "type": "question",
+    "chapter": "第六讲 编码器与PID",
+    "file": "第六讲 编码器与PID.html",
+    "title": "Q8: PID 参数整定第一步：KI 和 KD 都置为____，只调节 KP。",
+    "snippet": "PID 参数整定第一步：KI 和 KD 都置为____，只调节 KP。",
+    "q_type": "fill",
+    "q_index": 7
+  },
+  {
+    "type": "question",
+    "chapter": "第六讲 编码器与PID",
+    "file": "第六讲 编码器与PID.html",
+    "title": "Q9: 电机速度闭环，目标 2000rpm。当前 1900(e=100)，上次 1920(e_last=80)，Σe=500。K",
+    "snippet": "电机速度闭环，目标 2000rpm。当前 1900(e=100)，上次 1920(e_last=80)，Σe=500。Kp=0.4,Ki=0.01,Kd=0.2。求 PID 输出 u(k) 并分析各项贡献。",
+    "q_type": "calc",
+    "q_index": 8
+  },
+  {
+    "type": "question",
+    "chapter": "第六讲 编码器与PID",
+    "file": "第六讲 编码器与PID.html",
+    "title": "Q10: 用「开车」做类比解释 PID 三项各自的作用，并说明为什么参数整定顺序必须是先 P、再 I、最后 D。",
+    "snippet": "用「开车」做类比解释 PID 三项各自的作用，并说明为什么参数整定顺序必须是先 P、再 I、最后 D。",
+    "q_type": "essay",
+    "q_index": 9
+  },
+  {
+    "type": "question",
+    "chapter": "第六讲 编码器与PID",
+    "file": "第六讲 编码器与PID.html",
+    "title": "Q11: 请写出速度闭环控制的核心伪代码（包括 Encoder_Get、误差计算、PID_Calc、Motor_SetSpeed ",
+    "snippet": "请写出速度闭环控制的核心伪代码（包括 Encoder_Get、误差计算、PID_Calc、Motor_SetSpeed 四个步骤），并说明为什么必须先调通单电机再扩展到底盘。",
+    "q_type": "short",
+    "q_index": 10
+  },
+  {
+    "type": "kc",
+    "chapter": "第七讲 方舟比赛系统",
+    "file": "第七讲 方舟比赛系统.html",
+    "title": "一、整车电控系统框图——机器人的\"电路地图\" 必考",
+    "snippet": "一、整车电控系统框图——机器人的\"电路地图\" 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第七讲 方舟比赛系统",
+    "file": "第七讲 方舟比赛系统.html",
+    "title": "二、方舟比赛任务电控拆解——把规则变成代码 必考",
+    "snippet": "二、方舟比赛任务电控拆解——把规则变成代码 必考"
+  },
+  {
+    "type": "kc",
+    "chapter": "第七讲 方舟比赛系统",
+    "file": "第七讲 方舟比赛系统.html",
+    "title": "三、比赛现场快速检查——紧张到脑子空白时照着做 必考",
+    "snippet": "三、比赛现场快速检查——紧张到脑子空白时照着做 必考"
+  },
+  {
+    "type": "question",
+    "chapter": "第七讲 方舟比赛系统",
+    "file": "第七讲 方舟比赛系统.html",
+    "title": "Q1: 方舟整车电控框图中，电源拓扑的正确顺序是？",
+    "snippet": "方舟整车电控框图中，电源拓扑的正确顺序是？",
+    "q_type": "choice",
+    "q_index": 0
+  },
+  {
+    "type": "question",
+    "chapter": "第七讲 方舟比赛系统",
+    "file": "第七讲 方舟比赛系统.html",
+    "title": "Q2: 方舟任务一，二维码识别结果必须如何显示才被裁判认可？",
+    "snippet": "方舟任务一，二维码识别结果必须如何显示才被裁判认可？",
+    "q_type": "choice",
+    "q_index": 1
+  },
+  {
+    "type": "question",
+    "chapter": "第七讲 方舟比赛系统",
+    "file": "第七讲 方舟比赛系统.html",
+    "title": "Q3: 推荐视觉模块向 STM32 发送二维码结果的协议格式是？",
+    "snippet": "推荐视觉模块向 STM32 发送二维码结果的协议格式是？",
+    "q_type": "choice",
+    "q_index": 2
+  },
+  {
+    "type": "question",
+    "chapter": "第七讲 方舟比赛系统",
+    "file": "第七讲 方舟比赛系统.html",
+    "title": "Q4: 关于方舟比赛抓取机构，以下哪项正确？",
+    "snippet": "关于方舟比赛抓取机构，以下哪项正确？",
+    "q_type": "choice",
+    "q_index": 3
+  },
+  {
+    "type": "question",
+    "chapter": "第七讲 方舟比赛系统",
+    "file": "第七讲 方舟比赛系统.html",
+    "title": "Q5: 比赛现场检查的推荐顺序是？",
+    "snippet": "比赛现场检查的推荐顺序是？",
+    "q_type": "choice",
+    "q_index": 4
+  },
+  {
+    "type": "question",
+    "chapter": "第七讲 方舟比赛系统",
+    "file": "第七讲 方舟比赛系统.html",
+    "title": "Q6: 关于整车电控的共地要求，以下正确的是？",
+    "snippet": "关于整车电控的共地要求，以下正确的是？",
+    "q_type": "choice",
+    "q_index": 5
+  },
+  {
+    "type": "question",
+    "chapter": "第七讲 方舟比赛系统",
+    "file": "第七讲 方舟比赛系统.html",
+    "title": "Q7: 电控故障排查总原则的七步顺序：供电→接线→____→使能→信号→程序→参数。",
+    "snippet": "电控故障排查总原则的七步顺序：供电→接线→____→使能→信号→程序→参数。",
+    "q_type": "fill",
+    "q_index": 6
+  },
+  {
+    "type": "question",
+    "chapter": "第七讲 方舟比赛系统",
+    "file": "第七讲 方舟比赛系统.html",
+    "title": "Q8: 方舟比赛抓球任务中，核心球抓取后需保持____秒不掉落，基础球需保持____秒。",
+    "snippet": "方舟比赛抓球任务中，核心球抓取后需保持____秒不掉落，基础球需保持____秒。",
+    "q_type": "fill",
+    "q_index": 7
+  },
+  {
+    "type": "question",
+    "chapter": "第七讲 方舟比赛系统",
+    "file": "第七讲 方舟比赛系统.html",
+    "title": "Q9: 画出方舟整车电控系统框图（电源+信号拓扑），标注各模块电压和接口类型，并说明为什么急停必须串入电源主回路而不是只接 GP",
+    "snippet": "画出方舟整车电控系统框图（电源+信号拓扑），标注各模块电压和接口类型，并说明为什么急停必须串入电源主回路而不是只接 GPIO。",
+    "q_type": "short",
+    "q_index": 8
+  }
+]

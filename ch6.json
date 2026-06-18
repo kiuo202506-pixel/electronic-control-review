@@ -1,0 +1,169 @@
+[
+  {
+    "kc_id": "kc6.1",
+    "cognitive_level": "understand",
+    "difficulty": "basic",
+    "type": "choice",
+    "points": 4,
+    "question": "霍尔编码器通过什么原理工作？",
+    "options": [
+      "光电反射",
+      "电容感应",
+      "超声波回波",
+      "磁电转换，检测磁场变化"
+    ],
+    "answer": 3,
+    "explanation": "霍尔编码器通过磁电转换：旋转轴上固定磁极码盘→磁场变化→霍尔元件检测→输出脉冲。光电编码器用光电原理。",
+    "pitfall": "霍尔=磁电，光电=光栅。"
+  },
+  {
+    "kc_id": "kc6.1",
+    "cognitive_level": "apply",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "霍尔编码器正转时，A 相上升沿时 B 相的电平是？",
+    "options": [
+      "低电平",
+      "高阻态",
+      "不确定",
+      "高电平"
+    ],
+    "answer": 0,
+    "explanation": "正转（波形左移）：A↑时 B=低；A↓时 B=高。反转：A↑时 B=高；A↓时 B=低。",
+    "pitfall": "正转 A↑→B=低；反转 A↑→B=高。"
+  },
+  {
+    "kc_id": "kc6.2",
+    "cognitive_level": "understand",
+    "difficulty": "basic",
+    "type": "choice",
+    "points": 4,
+    "question": "PID 控制器中，仅用 P 控制时系统存在什么固有问题？",
+    "options": [
+      "响应速度为零",
+      "完全不可控",
+      "稳态误差（静差）",
+      "一定会发散"
+    ],
+    "answer": 2,
+    "explanation": "仅 P 时存在静差：P 输出正比于偏差→偏差越小 P 输出越小→驱动力=阻力时停住→偏差不为零。需 I 项消除静差。",
+    "pitfall": "静差是 P 控制的固有缺陷，不是参数没调好——只要只有 P 理论上必有静差。"
+  },
+  {
+    "kc_id": "kc6.3",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "PID 中 I（积分）项的作用是？",
+    "options": [
+      "累积历史偏差消除稳态误差",
+      "基于偏差变化率修正",
+      "抑制超调",
+      "增大系统带宽"
+    ],
+    "answer": 0,
+    "explanation": "I 累积历史上所有偏差，只要偏差存在就不断累加直到消除。抑制超调是 D 的作用。I 过大会发散振荡。",
+    "pitfall": "I 消除静差，D 抑制超调。功能不可互换。"
+  },
+  {
+    "kc_id": "kc6.4",
+    "cognitive_level": "apply",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "PID 参数工程整定的正确顺序是？",
+    "options": [
+      "先 I 再 P 再 D",
+      "先 P 再 I 再 D",
+      "先 D 再 P 再 I",
+      "PID 同时调"
+    ],
+    "answer": 1,
+    "explanation": "先 P（KI=KD=0 找临界点）→再 I（保留 KP0 消静差）→最后 D（保留 P0/I0 抑振荡）。每步只调一个参数。",
+    "pitfall": "顺序不能乱——P 没调好系统不收敛，调 I 无意义。"
+  },
+  {
+    "kc_id": "kc6.3",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "关于 PID 参数，以下说法错误的是？",
+    "options": [
+      "P 值过大→响应快但可能超调",
+      "D 的作用是消除稳态误差",
+      "D 值过大→响应变慢对噪声敏感",
+      "I 值过大→消静差快但可能发散"
+    ],
+    "answer": 1,
+    "explanation": "D 的作用是抑制超调（超前修正），不是消除静差。消除静差是 I 的作用。",
+    "pitfall": "D 抑制超调≠消除静差。两个功能不能搞混。"
+  },
+  {
+    "kc_id": "kc6.2",
+    "cognitive_level": "remember",
+    "difficulty": "basic",
+    "type": "fill",
+    "points": 3,
+    "question": "PID 控制公式 u(k) = Kp×e(k) + Ki×Σe(j) + Kd×[____]。",
+    "options": [],
+    "answer": "e(k)-e(k-1)",
+    "explanation": "D 项基于偏差变化率=e(k)-e(k-1)。若 e 在减小（趋向目标），D 为负→制动防超调。",
+    "pitfall": "是 e(k)-e(k-1) 不是反过来。"
+  },
+  {
+    "kc_id": "kc6.4",
+    "cognitive_level": "remember",
+    "difficulty": "basic",
+    "type": "fill",
+    "points": 3,
+    "question": "PID 参数整定第一步：KI 和 KD 都置为____，只调节 KP。",
+    "options": [],
+    "answer": [
+      [
+        "0",
+        "零"
+      ]
+    ],
+    "explanation": "第一步 KI=KD=0，只调 KP。从 0 增大找小幅超调轻微振荡的临界 KP0。",
+    "pitfall": "两个都要置零。D 在系统不稳定时加会放大噪声。"
+  },
+  {
+    "kc_id": "kc6.2",
+    "cognitive_level": "apply",
+    "difficulty": "hard",
+    "type": "calc",
+    "points": 8,
+    "question": "电机速度闭环，目标 2000rpm。当前 1900(e=100)，上次 1920(e_last=80)，Σe=500。Kp=0.4,Ki=0.01,Kd=0.2。求 PID 输出 u(k) 并分析各项贡献。",
+    "answer": -1,
+    "explanation": "e=100。P=0.4×100=40。I=0.01×500=5。D=0.2×(100-80)=4。u=40+5+4=49。分析：P 贡献最大（偏差大），I 累积修正，D 为正（偏差在增大远离目标→D 帮 P 追赶）。评分：P/I/D 各 1.5 分，结果 1.5 分，分析 2 分。",
+    "pitfall": "Error=Target-Actual 不要写反。D 正负看 e(k)-e(k-1)——偏差增大 D 为正(追赶)，减小 D 为负(制动)。",
+    "options": []
+  },
+  {
+    "kc_id": "kc6.2",
+    "cognitive_level": "analyze",
+    "difficulty": "hard",
+    "type": "essay",
+    "points": 8,
+    "question": "用「开车」做类比解释 PID 三项各自的作用，并说明为什么参数整定顺序必须是先 P、再 I、最后 D。",
+    "answer": -1,
+    "explanation": "P：看距离踩油门——远踩大近松。I：记住偏了多少补一脚——让你停在目的地。D：看车速收油——防冲过头。顺序原因：P 没调好系统不收敛，调 I 无意义（累积随机偏差）。D 对高频噪声敏感，P 不稳定时加 D 放大噪声。只有 P 临界稳定后，再依次消静差抑振荡才有意义。评分：三项类比各 1.5 分，顺序原因 3.5 分。",
+    "pitfall": "P=快、I=准、D=稳——三个字概括。",
+    "options": []
+  },
+  {
+    "kc_id": "kc6.5",
+    "cognitive_level": "apply",
+    "difficulty": "hard",
+    "type": "short",
+    "points": 6,
+    "question": "请写出速度闭环控制的核心伪代码（包括 Encoder_Get、误差计算、PID_Calc、Motor_SetSpeed 四个步骤），并说明为什么必须先调通单电机再扩展到底盘。",
+    "answer": -1,
+    "explanation": "伪代码：Encoder_Get(&speed)→Error=Target-Speed→PID_Calc(Error,&Kp,&Ki,&Kd)→Motor_SetSpeed(PID_Output)。先单电机原因：单电机不稳定时直接调双电机，无法分辨是单个电机问题还是双电机耦合问题。先单电机调通 P→I→D，保证单轮速度闭环稳定，再扩展到底盘两个轮子独立闭环，最后加左右同步逻辑。",
+    "pitfall": "没反馈就没闭环——必须确认编码器读数正常再开始调 PID。输出超范围要加限幅。",
+    "options": []
+  }
+]

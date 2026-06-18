@@ -1,0 +1,58 @@
+[
+  {
+    "id": "ch1",
+    "idx": 1,
+    "label": "第一讲 基础电路",
+    "filename": "第一讲 基础电路.html",
+    "kc_count": 8,
+    "q_count": 14
+  },
+  {
+    "id": "ch2",
+    "idx": 2,
+    "label": "第二讲 STM32与最小系统",
+    "filename": "第二讲 STM32与最小系统.html",
+    "kc_count": 3,
+    "q_count": 11
+  },
+  {
+    "id": "ch3",
+    "idx": 3,
+    "label": "第三讲 电机驱动与H桥",
+    "filename": "第三讲 电机驱动与H桥.html",
+    "kc_count": 3,
+    "q_count": 10
+  },
+  {
+    "id": "ch4",
+    "idx": 4,
+    "label": "第四讲 STM32外设与通信",
+    "filename": "第四讲 STM32外设与通信.html",
+    "kc_count": 5,
+    "q_count": 12
+  },
+  {
+    "id": "ch5",
+    "idx": 5,
+    "label": "第五讲 底盘控制",
+    "filename": "第五讲 底盘控制.html",
+    "kc_count": 5,
+    "q_count": 9
+  },
+  {
+    "id": "ch6",
+    "idx": 6,
+    "label": "第六讲 编码器与PID",
+    "filename": "第六讲 编码器与PID.html",
+    "kc_count": 5,
+    "q_count": 11
+  },
+  {
+    "id": "ch7",
+    "idx": 7,
+    "label": "第七讲 方舟比赛系统",
+    "filename": "第七讲 方舟比赛系统.html",
+    "kc_count": 5,
+    "q_count": 9
+  }
+]

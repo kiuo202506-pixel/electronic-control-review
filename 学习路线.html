@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>方舟电控学习路线</title>
+<style>
+body { font-family: "Microsoft YaHei", sans-serif; max-width: 800px; margin: auto; padding: 24px; background: #fdf6e3; color: #2c2c2c; line-height: 1.8; }
+h1 { text-align: center; border-bottom: 2px solid #d6c8a8; padding-bottom: 8px; }
+h2 { border-bottom: 1px solid #d6c8a8; margin-top: 28px; color: #1a1a2e; }
+.route-card { background: #fef9ef; border: 1px solid #e8dcc8; border-radius: 6px; padding: 16px; margin: 12px 0; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; margin-right: 4px; }
+.tag-p0 { background: #fef2f2; color: #991b1b; }
+.tag-p1 { background: #fef3c7; color: #92400e; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+td, th { border: 1px solid #e8dcc8; padding: 6px 12px; text-align: left; }
+th { background: #f5ecd7; }
+</style>
+</head>
+<body>
+<h1>方舟电控硬件 学习路线</h1>
+
+<h2>零基础 14 天学习路线</h2>
+<p>每天 1.5 小时（周末 4 小时），目标：能看懂、能接线、能排查、能参与联调。</p>
+
+<h3>第 1 阶段：电路和工具（Day 1~3）</h3>
+<div class="route-card">
+<p><strong>Day 1：电压、电流、电阻、功率</strong> <span class="tag tag-p0">P0</span></p>
+<p>学欧姆定律 U=IR、功率 P=UI，做 5 道计算题。验收：能解释为什么 GPIO 不能直接驱动电机。</p>
+<p><strong>Day 2：电阻、LED、上拉下拉</strong> <span class="tag tag-p0">P0</span></p>
+<p>学贴片电阻读数（1002=10kΩ），做 LED 限流实验。验收：能读出 1002、1003，能说出 0Ω 电阻用途。</p>
+<p><strong>Day 3：电容、电感、二极管</strong> <span class="tag tag-p0">P0</span></p>
+<p>记住 104=100nF、106=10μF，会解释去耦/滤波/续流。验收：能说明为什么电机旁边要续流保护。</p>
+</div>
+
+<h3>第 2 阶段：STM32 基础（Day 4~6）</h3>
+<div class="route-card">
+<p><strong>Day 4：STM32、Keil、工程结构</strong> <span class="tag tag-p0">P0</span></p>
+<p>安装 Keil，建立最小工程，理解 Start/Library/User 分层。验收：能编译工程、能下载程序。</p>
+<p><strong>Day 5：GPIO</strong> <span class="tag tag-p0">P0</span></p>
+<p>点灯、按键输入、上拉下拉、推挽开漏。验收：能不看资料解释 GPIO 8 种模式中的常用 5 种。</p>
+<p><strong>Day 6：定时器与 PWM</strong> <span class="tag tag-p0">P0</span></p>
+<p>理解 PSC、ARR、CCR，跑 PWM 控制 LED/舵机。验收：能算出 PWM 频率和占空比。</p>
+</div>
+
+<h3>第 3 阶段：通信和显示（Day 7~8）</h3>
+<div class="route-card">
+<p><strong>Day 7：USART 串口</strong> <span class="tag tag-p0">P0</span></p>
+<p>理解 TX/RX、波特率、8N1、文本/HEX、包头包尾。验收：能解释 115200 传 3KB 约 0.2s。</p>
+<p><strong>Day 8：I2C 与 OLED</strong> <span class="tag tag-p0">P0</span></p>
+<p>理解 SCL/SDA、开漏、上拉、起始停止、ACK。验收：能用 OLED 显示两项二维码信息。</p>
+</div>
+
+<h3>第 4 阶段：执行器和闭环（Day 9~11）</h3>
+<div class="route-card">
+<p><strong>Day 9：直流电机与 H 桥</strong> <span class="tag tag-p0">P0</span></p>
+<p>理解 IN1/IN2/PWM/STBY，电机正反转和调速。验收：能解释 H 桥同桥臂上下管不能同时导通。</p>
+<p><strong>Day 10：编码器</strong> <span class="tag tag-p0">P0</span></p>
+<p>理解 A/B 相、方向、计数、速度计算。验收：能说明编码器为什么是闭环控制基础。</p>
+<p><strong>Day 11：PID</strong> <span class="tag tag-p0">P0</span></p>
+<p>理解 P/I/D 各自作用，先会调 P，再考虑 I/D。验收：能说出 Kp 过大、Ki 过大会怎样。</p>
+</div>
+
+<h3>第 5 阶段：整车联调（Day 12~14）</h3>
+<div class="route-card">
+<p><strong>Day 12：底盘控制</strong> <span class="tag tag-p0">P0</span></p>
+<p>差速底盘优先，能前进、后退、转向。验收：轮子方向正确，左右电机速度基本一致。</p>
+<p><strong>Day 13：方舟任务链</strong> <span class="tag tag-p0">P0</span></p>
+<p>二维码显示→启动→抓取→冲坡→入框，把电控信号列清。</p>
+<p><strong>Day 14：故障排查演练</strong> <span class="tag tag-p0">P0</span></p>
+<p>模拟电机不转、OLED不显示、串口乱码、主控复位。验收：能按供电→接线→共地→使能→信号→程序→参数排查。</p>
+</div>
+
+<h2>P0 必须掌握知识点总目录</h2>
+<table>
+  <tr><th>序号</th><th>知识点</th><th>本章节</th></tr>
+  <tr><td>01</td><td>电压、电流、电阻、功率</td><td>第一讲 基础电路</td></tr>
+  <tr><td>02</td><td>电阻（1002/1003/0Ω/上拉下拉）</td><td>第一讲 基础电路</td></tr>
+  <tr><td>03</td><td>电容（104/106/去耦/旁路/滤波）</td><td>第一讲 基础电路</td></tr>
+  <tr><td>04</td><td>电感（储能/饱和/不能突变）</td><td>第一讲 基础电路</td></tr>
+  <tr><td>05</td><td>二极管（肖特基/稳压/TVS/续流）</td><td>第一讲 基础电路</td></tr>
+  <tr><td>06</td><td>三极管 BJT（截止/放大/饱和）</td><td>第一讲 基础电路</td></tr>
+  <tr><td>07</td><td>MOS 管（Vgs(th)/Rds(on)/Qg）</td><td>第一讲 基础电路</td></tr>
+  <tr><td>08</td><td>BUCK 与 LDO（效率/发热/选型）</td><td>第一讲 基础电路</td></tr>
+  <tr><td>09</td><td>STM32 是什么（ARM Cortex-M3/72MHz/64KB）</td><td>第二讲 STM32与最小系统</td></tr>
+  <tr><td>10</td><td>Keil 工程结构（Startup/Library/User）</td><td>第二讲 STM32与最小系统</td></tr>
+  <tr><td>11</td><td>GPIO（八模式/推挽开漏/上拉下拉）</td><td>第四讲 STM32外设与通信</td></tr>
+  <tr><td>12</td><td>定时器 TIM（PSC/ARR/CNT/CCR）</td><td>第四讲 STM32外设与通信</td></tr>
+  <tr><td>13</td><td>PWM（频率/占空比/舵机/电机）</td><td>第四讲 STM32外设与通信</td></tr>
+  <tr><td>14</td><td>USART 串口（TX/RX/波特率/8N1）</td><td>第四讲 STM32外设与通信</td></tr>
+  <tr><td>15</td><td>I2C（SCL/SDA/开漏/起始停止）</td><td>第四讲 STM32外设与通信</td></tr>
+  <tr><td>16</td><td>CAN（差分/抗干扰）</td><td>第四讲 STM32外设与通信</td></tr>
+  <tr><td>17</td><td>直流电机（大功率感性负载）</td><td>第三讲 电机驱动与H桥</td></tr>
+  <tr><td>18</td><td>H 桥与电机驱动（正反转/直通/TB6612）</td><td>第三讲 电机驱动与H桥</td></tr>
+  <tr><td>19</td><td>编码器（AB相/方向/速度计算）</td><td>第六讲 编码器与PID</td></tr>
+  <tr><td>20</td><td>PID（P快/I准/D稳/整定三步）</td><td>第六讲 编码器与PID</td></tr>
+  <tr><td>21</td><td>底盘控制基础（差速/麦轮/阿克曼）</td><td>第五讲 底盘控制</td></tr>
+</table>
+
+<h2>三条学习路线</h2>
+<div class="route-card">
+<p><strong>路线 A：考核优先</strong>——考点速查表 → 分模块训练题 → GPIO/PWM/USART/I2C/PID → 做选择填空简答程序题</p>
+<p><strong>路线 B：实车落地优先</strong>——电源树 → I/O分配表 → 上电检查 → TB6612接线验证 → 编码器方向 → PID验收 → 视觉串口模拟 → 任务链半流程</p>
+<p><strong>路线 C：项目经理模式</strong>——方舟任务链 → 电控接口表 → I/O分配表 → 任务状态机 → 现场检查清单 → 每日复盘</p>
+</div>
+
+<h2>当前阶段禁止做的事</h2>
+<ul>
+  <li>不要先研究复杂全自动导航</li>
+  <li>不要先研究高级视觉模型</li>
+  <li>不要先买一堆模块再说</li>
+  <li>不要跳过万用表、接线、GPIO、PWM、电机驱动</li>
+  <li>不要在底盘没跑稳前做投掷和高倍率任务</li>
+  <li>不要没测电压就上电</li>
+  <li>不要用手按着冒烟模块继续测试</li>
+</ul>
+<script src="epa-nav.js"></script>
+</body>
+</html>

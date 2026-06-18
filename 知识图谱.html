@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>知识图谱 · 方舟电控</title>
+<style>
+:root { --bg: #fdf6e3; --ink: #2c2c2c; --accent: #2563eb; }
+body.dark { --bg: #1a1a2e; --ink: #e0e0e0; }
+body { font-family: "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--ink); margin: 0; padding: 0; overflow: hidden; height: 100vh; }
+#graph { width: 100%; height: 100vh; }
+.toolbar { position: fixed; top: 10px; left: 10px; z-index: 10; display: flex; gap: 6px; }
+.toolbar a, .toolbar button { padding: 6px 14px; border-radius: 6px; border: 1px solid #ccc; background: #fef9ef; color: #333; cursor: pointer; text-decoration: none; font-size: 0.85em; font-family: inherit; }
+.toolbar button:hover { background: #2563eb; color: #fff; }
+.legend { position: fixed; bottom: 10px; right: 10px; z-index: 10; background: #fef9ef; border: 1px solid #ccc; border-radius: 6px; padding: 10px; font-size: 0.8em; }
+.tip { position: fixed; bottom: 10px; left: 10px; z-index: 10; color: #888; font-size: 0.8em; background: #fef9ef; padding: 6px 12px; border-radius: 6px; border: 1px solid #ccc; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <a href="index.html">🏠 首页</a>
+  <a href="速查卡片.html">🃏 卡片</a>
+  <button onclick="toggleDark()" id="darkBtn">🌙</button>
+</div>
+
+<div id="graph"></div>
+
+<div class="legend">
+  <div>🟦 概念 | 🟧 原理 | 🟩 过程 | ⭐ 枢纽</div>
+  <div>─→ 依赖关系（先学A再学B）</div>
+</div>
+<div class="tip">🖱 拖拽平移 | 滚轮缩放 | 点击节点跳转章节</div>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script>
+var CHAPTER_LIST = [
+  {id:"ch1",idx:1,label:"第一讲 基础电路",file:"第一讲 基础电路.html"},
+  {id:"ch2",idx:2,label:"第二讲 STM32与最小系统",file:"第二讲 STM32与最小系统.html"},
+  {id:"ch3",idx:3,label:"第三讲 电机驱动与H桥",file:"第三讲 电机驱动与H桥.html"},
+  {id:"ch4",idx:4,label:"第四讲 STM32外设与通信",file:"第四讲 STM32外设与通信.html"},
+  {id:"ch5",idx:5,label:"第五讲 底盘控制",file:"第五讲 底盘控制.html"},
+  {id:"ch6",idx:6,label:"第六讲 编码器与PID",file:"第六讲 编码器与PID.html"},
+  {id:"ch7",idx:7,label:"第七讲 方舟比赛系统",file:"第七讲 方舟比赛系统.html"}
+];
+
+var graph = {
+  nodes: [
+    // ch1
+    {id:"kc1.1",label:"电压电流电阻功率",group:1,type:"concept",hub:true},
+    {id:"kc1.2",label:"电阻：读数/0Ω",group:1,type:"concept",hub:false},
+    {id:"kc1.3",label:"电容：容值/去耦旁路",group:1,type:"concept",hub:true},
+    {id:"kc1.4",label:"电感：储能/饱和",group:1,type:"concept",hub:false},
+    {id:"kc1.5",label:"二极管：5种类型",group:1,type:"concept",hub:true},
+    {id:"kc1.6",label:"BJT：三工作区",group:1,type:"principle",hub:false},
+    {id:"kc1.7",label:"MOS管：电压控制开关",group:1,type:"concept",hub:true},
+    {id:"kc1.8",label:"BUCK与LDO",group:1,type:"principle",hub:true},
+    // ch2
+    {id:"kc2.1",label:"STM32是什么",group:2,type:"concept",hub:false},
+    {id:"kc2.2",label:"Keil工程结构",group:2,type:"procedure",hub:true},
+    {id:"kc2.3",label:"最小系统板",group:2,type:"principle",hub:true},
+    // ch3
+    {id:"kc3.1",label:"直流电机",group:3,type:"concept",hub:false},
+    {id:"kc3.2",label:"H桥：四模式/PWM",group:3,type:"principle",hub:true},
+    {id:"kc3.3",label:"集成驱动IC",group:3,type:"procedure",hub:false},
+    // ch4
+    {id:"kc4.1",label:"GPIO：八模式",group:4,type:"principle",hub:true},
+    {id:"kc4.2",label:"NVIC/EXTI中断",group:4,type:"principle",hub:true},
+    {id:"kc4.3",label:"定时器与PWM",group:4,type:"principle",hub:true},
+    {id:"kc4.4",label:"ADC模数转换",group:4,type:"principle",hub:false},
+    {id:"kc4.5",label:"UART/I2C/SPI/CAN",group:4,type:"principle",hub:true},
+    // ch5
+    {id:"kc5.1",label:"底盘概述",group:5,type:"concept",hub:false},
+    {id:"kc5.2",label:"差速底盘里程计",group:5,type:"principle",hub:true},
+    {id:"kc5.3",label:"麦克纳姆轮",group:5,type:"principle",hub:true},
+    {id:"kc5.4",label:"全向轮底盘",group:5,type:"principle",hub:false},
+    {id:"kc5.5",label:"阿克曼转向",group:5,type:"concept",hub:false},
+    // ch6
+    {id:"kc6.1",label:"编码器：AB相/速度",group:6,type:"principle",hub:false},
+    {id:"kc6.2",label:"PID公式",group:6,type:"principle",hub:true},
+    {id:"kc6.3",label:"PID三项职责",group:6,type:"principle",hub:true},
+    {id:"kc6.4",label:"PID整定三步",group:6,type:"procedure",hub:false},
+    {id:"kc6.5",label:"速度闭环",group:6,type:"procedure",hub:false},
+    // ch7
+    {id:"kc7.1",label:"整车电控框图",group:7,type:"principle",hub:true},
+    {id:"kc7.2",label:"方舟任务拆解",group:7,type:"procedure",hub:true},
+    {id:"kc7.3",label:"故障排查",group:7,type:"procedure",hub:false},
+  ],
+  links: [
+    {source:"kc1.1",target:"kc1.2"},{source:"kc1.1",target:"kc1.3"},{source:"kc1.1",target:"kc1.4"},
+    {source:"kc1.1",target:"kc1.5"},{source:"kc1.5",target:"kc1.6"},{source:"kc1.5",target:"kc1.7"},
+    {source:"kc1.3",target:"kc1.8"},{source:"kc1.4",target:"kc1.8"},{source:"kc1.7",target:"kc1.8"},
+    {source:"kc1.1",target:"kc2.1"},{source:"kc2.1",target:"kc2.2"},{source:"kc2.1",target:"kc2.3"},
+    {source:"kc1.1",target:"kc3.1"},{source:"kc3.1",target:"kc3.2"},{source:"kc3.2",target:"kc3.3"},
+    {source:"kc2.3",target:"kc4.1"},{source:"kc4.1",target:"kc4.2"},{source:"kc4.2",target:"kc4.3"},
+    {source:"kc4.1",target:"kc4.4"},{source:"kc4.1",target:"kc4.5"},
+    {source:"kc3.2",target:"kc5.1"},{source:"kc5.1",target:"kc5.2"},{source:"kc5.1",target:"kc5.3"},
+    {source:"kc5.1",target:"kc5.4"},{source:"kc5.1",target:"kc5.5"},
+    {source:"kc4.3",target:"kc6.1"},{source:"kc6.1",target:"kc6.2"},{source:"kc6.2",target:"kc6.3"},
+    {source:"kc6.3",target:"kc6.4"},{source:"kc6.1",target:"kc6.5"},{source:"kc6.2",target:"kc6.5"},
+    {source:"kc4.5",target:"kc7.1"},{source:"kc7.1",target:"kc7.2"},{source:"kc7.1",target:"kc7.3"},
+  ]
+};
+
+var colors = {1:"#60a5fa",2:"#f59e0b",3:"#22c55e",4:"#a855f7",5:"#ef4444",6:"#06b6d4",7:"#f97316"};
+
+var width = window.innerWidth, height = window.innerHeight;
+
+var svg = d3.select("#graph").append("svg").attr("width",width).attr("height",height);
+var g = svg.append("g");
+
+var simulation = d3.forceSimulation(graph.nodes)
+  .force("link", d3.forceLink(graph.links).id(function(d){return d.id;}).distance(100))
+  .force("charge", d3.forceManyBody().strength(-300))
+  .force("center", d3.forceCenter(width/2, height/2))
+  .force("collision", d3.forceCollide(40));
+
+var link = g.append("g").selectAll("line")
+  .data(graph.links).join("line")
+  .attr("stroke","#ccc").attr("stroke-width",1.5).attr("stroke-dasharray","4,2");
+
+var node = g.append("g").selectAll("g")
+  .data(graph.nodes).join("g")
+  .call(d3.drag().on("start",function(e,d){if(!e.active)simulation.alphaTarget(0.3).restart();d.fx=d.x;d.fy=d.y;})
+    .on("drag",function(e,d){d.fx=e.x;d.fy=e.y;})
+    .on("end",function(e,d){if(!e.active)simulation.alphaTarget(0);d.fx=null;d.fy=null;}))
+  .on("click", function(e,d) { var ch = d.id.replace('kc','').split('.')[0]; var cl = CHAPTER_LIST[parseInt(ch)-1]; if(cl) window.open(cl.file,'_self'); });
+
+node.append("circle").attr("r",function(d){return d.hub?12:8;})
+  .attr("fill",function(d){return colors[d.group];})
+  .attr("stroke",function(d){return d.hub?"#000":"#fff";}).attr("stroke-width",function(d){return d.hub?2:1;});
+
+node.append("text").text(function(d){return d.label;})
+  .attr("x",14).attr("y",4).attr("font-size","10px").attr("fill","var(--ink)");
+
+// Hub star markers
+node.filter(function(d){return d.hub;}).append("text")
+  .text("⭐").attr("x",-6).attr("y",-14).attr("font-size","10px");
+
+simulation.on("tick",function(){
+  link.attr("x1",function(d){return d.source.x;}).attr("y1",function(d){return d.source.y;})
+      .attr("x2",function(d){return d.target.x;}).attr("y2",function(d){return d.target.y;});
+  node.attr("transform",function(d){return "translate("+d.x+","+d.y+")";});
+});
+
+// Zoom
+svg.call(d3.zoom().scaleExtent([0.3,3]).on("zoom",function(e){g.attr("transform",e.transform);}));
+
+function toggleDark() {
+  var btn = document.getElementById('darkBtn');
+  if (document.body.classList.toggle('dark')) { btn.textContent='☀️'; localStorage.setItem('epa_dark','1'); }
+  else { btn.textContent='🌙'; localStorage.setItem('epa_dark','0'); }
+}
+if (localStorage.getItem('epa_dark')==='1') { document.body.classList.add('dark'); document.getElementById('darkBtn').textContent='☀️'; }
+
+window.addEventListener('resize',function(){
+  width=window.innerWidth;height=window.innerHeight;
+  svg.attr("width",width).attr("height",height);
+  simulation.force("center",d3.forceCenter(width/2,height/2)).restart();
+});
+</script>
+</body>
+</html>

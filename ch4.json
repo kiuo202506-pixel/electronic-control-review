@@ -1,0 +1,188 @@
+[
+  {
+    "kc_id": "kc4.1",
+    "cognitive_level": "understand",
+    "difficulty": "basic",
+    "type": "choice",
+    "points": 4,
+    "question": "GPIO 配置为开漏输出时，以下说法正确的是？",
+    "options": [
+      "可以主动输出高电平",
+      "只能主动拉低，高电平靠外部上拉电阻",
+      "不能用于 I2C 通信",
+      "输出电流比推挽大"
+    ],
+    "answer": 1,
+    "explanation": "开漏：低电平时 NMOS 导通接 VSS；高电平时 NMOS 关断→高阻态。不能主动输出高电平，必须外接上拉。I2C 正是利用开漏+上拉实现线与。",
+    "pitfall": "需要主动输出高低电平的场景（如 LED）请用推挽输出。"
+  },
+  {
+    "kc_id": "kc4.2",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "NVIC 中抢占优先级和响应优先级的区别是？",
+    "options": [
+      "两者功能完全相同",
+      "抢占优先级只管排队",
+      "响应优先级高的可中断嵌套",
+      "抢占优先级高的可中断嵌套，响应优先级高的优先排队"
+    ],
+    "answer": 3,
+    "explanation": "抢占：高的可打断低抢占优先级的中断（嵌套）。响应：多个同时申请时决定谁先被响应（排队），不能打断正在执行的中断。",
+    "pitfall": "只有抢占优先级能嵌套。响应优先级只影响同时到达时的排队。"
+  },
+  {
+    "kc_id": "kc4.3",
+    "cognitive_level": "apply",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "STM32 定时器时钟 72MHz，要输出 1kHz PWM，设 PSC=71，则 ARR 应为？",
+    "options": [
+      "1000",
+      "999",
+      "71",
+      "72000"
+    ],
+    "answer": 1,
+    "explanation": "Freq=72M/(PSC+1)/(ARR+1)。1000=72M/72/(ARR+1)=1M/(ARR+1)→ARR+1=1000→ARR=999。",
+    "pitfall": "ARR+1 不是 ARR——计数器从 0 计到 ARR，实际周期=ARR+1。"
+  },
+  {
+    "kc_id": "kc4.3",
+    "cognitive_level": "apply",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "舵机控制 PWM 的典型周期和高电平范围是？",
+    "options": [
+      "周期 10ms，高电平 1~2ms",
+      "周期 50ms，高电平 1~5ms",
+      "周期 20ms，高电平 0.5~2.5ms",
+      "周期 1ms，高电平 0.1~0.5ms"
+    ],
+    "answer": 2,
+    "explanation": "舵机标准：周期 20ms（50Hz），高电平 0.5ms→0°，1.5ms→90°，2.5ms→180°。周期不对会抖动或不动。",
+    "pitfall": "舵机周期一定是 20ms（50Hz），不能随便改。"
+  },
+  {
+    "kc_id": "kc4.4",
+    "cognitive_level": "remember",
+    "difficulty": "basic",
+    "type": "choice",
+    "points": 4,
+    "question": "STM32F103C8T6 的 ADC 是多少位的？",
+    "options": [
+      "8 位",
+      "10 位",
+      "12 位",
+      "16 位"
+    ],
+    "answer": 2,
+    "explanation": "12 位逐次逼近型，输入 0~3.3V，结果 0~4095。1LSB≈0.8mV。",
+    "pitfall": "F103=12 位 ADC，不同系列位数不同。"
+  },
+  {
+    "kc_id": "kc4.5",
+    "cognitive_level": "understand",
+    "difficulty": "basic",
+    "type": "choice",
+    "points": 4,
+    "question": "以下关于通信协议的描述，错误的是？",
+    "options": [
+      "SPI 是半双工异步通信",
+      "I2C 是半双工同步通信",
+      "USART 是全双工异步通信",
+      "CAN 使用差分信号"
+    ],
+    "answer": 0,
+    "explanation": "SPI 是全双工同步通信（MOSI 发 MISO 收同时、共享 SCK 时钟）。",
+    "pitfall": "SPI=同步全双工（4 线），I2C=同步半双工（2 线）。"
+  },
+  {
+    "kc_id": "kc4.5",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "I2C 总线的 SCL 和 SDA 为什么必须配置为开漏输出并加上拉？",
+    "options": [
+      "实现多设备共享总线的线与逻辑",
+      "增大驱动电流",
+      "降低功耗",
+      "提高通信速度"
+    ],
+    "answer": 0,
+    "explanation": "开漏+上拉实现线与：任何设备可拉低总线，无设备能强制拉高。多设备共享同一总线不会冲突。",
+    "pitfall": "没有上拉电阻→总线高电平时是高阻态，电平不确定。"
+  },
+  {
+    "kc_id": "kc4.4",
+    "cognitive_level": "remember",
+    "difficulty": "basic",
+    "type": "fill",
+    "points": 3,
+    "question": "STM32 ADC 总转换时间 = 采样时间 + ____个 ADC 周期。",
+    "options": [],
+    "answer": "12.5",
+    "explanation": "T_CONV=T_sampling+12.5×T_ADC。12.5 用于逐次逼近量化和编码。每次上电后要执行 ADC 校准。",
+    "pitfall": "12.5 不是 12——0.5 是最后一位量化的额外开销。"
+  },
+  {
+    "kc_id": "kc4.5",
+    "cognitive_level": "remember",
+    "difficulty": "basic",
+    "type": "fill",
+    "points": 3,
+    "question": "USART 波特率公式：波特率 = fPCLK / (____ × DIV)。",
+    "options": [],
+    "answer": "16",
+    "explanation": "波特率=fPCLK/(16×DIV)。16 来自过采样——每个数据位中间采样 3 次取多数，以 16 倍波特率频率运行。",
+    "pitfall": "分母=16×DIV，DIV 分为整数和小数部分。"
+  },
+  {
+    "kc_id": "kc4.5",
+    "cognitive_level": "remember",
+    "difficulty": "basic",
+    "type": "fill",
+    "points": 3,
+    "question": "I2C 通信的 SCL 和 SDA 通常外接____kΩ 左右的上拉电阻。",
+    "options": [],
+    "answer": [
+      [
+        "4.7"
+      ],
+      [
+        "10"
+      ]
+    ],
+    "explanation": "标准上拉 4.7kΩ（3.3V）或 10kΩ（5V）。太小功耗大，太大上升沿慢。",
+    "pitfall": "上拉电阻不能省略——没有上拉 I2C 完全不工作。"
+  },
+  {
+    "kc_id": "kc4.3",
+    "cognitive_level": "apply",
+    "difficulty": "hard",
+    "type": "calc",
+    "points": 8,
+    "question": "STM32 定时器时钟 72MHz，要求输出 50Hz、占空比 7.5% 的舵机控制信号。请设计 PSC 和 ARR，并计算 CCR。",
+    "answer": -1,
+    "explanation": "舵机需 20ms→50Hz。设 PSC=71→1MHz。1M/(ARR+1)=50→ARR+1=20000→ARR=19999。CCR=0.075×20000=1500。评分：PSC 2 分，ARR 2 分，CCR 2 分，设计理由 2 分。",
+    "pitfall": "PSC+1 和 ARR+1 一个不能少。舵机周期必须 20ms。",
+    "options": []
+  },
+  {
+    "kc_id": "kc4.5",
+    "cognitive_level": "analyze",
+    "difficulty": "hard",
+    "type": "essay",
+    "points": 8,
+    "question": "从引脚数、时钟方式、双工模式、电平类型、设备拓扑五个维度对比 USART/I2C/SPI/CAN 四种通信协议，并说明方舟机器人中各协议适用场景。",
+    "answer": -1,
+    "explanation": "USART：2线/异步/全双工/单端/点对点→视觉→STM32。I2C：2线/同步/半双工/单端/多设备→OLED/MPU6050。SPI：4线/同步/全双工/单端/多设备→W25Q64。CAN：2线/异步/半双工/差分/多设备→工业汽车级。评分：四协议各 1.5 分，方舟映射 2 分。",
+    "pitfall": "I2C 只有 2 线但能挂上百个设备（7 位地址），SPI 每增加一设备多一根 CS 线。",
+    "options": []
+  }
+]

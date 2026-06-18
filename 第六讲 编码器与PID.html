@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>第六讲 编码器与PID</title>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\(', '\)']],
+    displayMath: [['$$', '$$'], ['\[', '\]']]
+  }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"></script>
+<style>
+/* === ExamPass Shared Styles === */
+/* Paper-like warm background, clean typography, responsive */
+
+:root {
+  --paper: #fdf6e3;
+  --paper-dark: #f5ecd7;
+  --ink: #2c2c2c;
+  --ink-light: #555;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --divider: #d6c8a8;
+  --card-bg: #fef9ef;
+  --card-border: #e8dcc8;
+  --correct: #22c55e;
+  --correct-bg: #f0fdf4;
+  --wrong: #ef4444;
+  --wrong-bg: #fef2f2;
+  --tag-bg: #fef3c7;
+  --tag-text: #92400e;
+  --radius: 6px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: "Microsoft YaHei", "Noto Sans SC", "SimSun", sans-serif;
+  font-size: 12pt; line-height: 1.75; color: var(--ink);
+  max-width: 860px; margin: auto; padding: 24px 20px 60px;
+  background: var(--paper);
+}
+
+@media print {
+  body { font-size: 10.5pt; background: #fff; }
+  .no-print { display: none !important; }
+  h1, h2, h3 { page-break-after: avoid; }
+}
+
+/* ── Header ── */
+#exampass-header {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 6px 0; margin-bottom: 0;
+}
+.header-brand { font-size: 1.2em; font-weight: 700; color: #1a1a2e; letter-spacing: 0.3px; }
+.header-url  { font-size: 0.78em; color: #999; }
+.header-divider { border: none; border-top: 2px solid var(--divider); margin: 4px 0 20px 0; }
+
+/* ── Typography ── */
+h1 { font-size: 1.55em; text-align: center; border-bottom: 2px solid var(--divider); padding-bottom: 8px; margin-top: 0; }
+h2 { font-size: 1.25em; border-bottom: 1px solid var(--divider); padding-bottom: 4px; margin-top: 28px; }
+h3 { font-size: 1.08em; margin-top: 20px; color: var(--ink); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Tables ── */
+table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 0.95em; }
+td, th { border: 1px solid var(--card-border); padding: 5px 9px; text-align: left; }
+th { background: var(--paper-dark); font-weight: 700; }
+
+/* ── Knowledge point vs explanation ── */
+.kp { font-weight: 700; color: var(--ink); }           /* key point: bold dark */
+.exp { font-weight: 400; color: var(--ink-light); }    /* explanation: lighter */
+.exp em, .exp strong { color: var(--ink); }             /* emphasis inside explanation */
+
+/* ── Block elements ── */
+blockquote {
+  border-left: 3px solid #c0392b; background: #fef9ef;
+  padding: 6px 14px; margin: 10px 0; font-size: 0.95em;
+}
+/* Modern monospace stack — avoids the ugly Courier New fallback on Windows. */
+:root {
+  --mono: "Cascadia Code", "JetBrains Mono", "Fira Code", "Source Code Pro",
+          Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
+}
+code {
+  font-family: var(--mono);
+  background: #eee8d8; color: #8a4b1e;
+  padding: 1px 5px; border-radius: 4px; font-size: 0.9em;
+}
+pre {
+  font-family: var(--mono);
+  background: #2d2a26; color: #ece6da;
+  padding: 14px 16px; border-radius: var(--radius);
+  overflow-x: auto; line-height: 1.6; font-size: 0.9em;
+  border: 1px solid #3d3934; tab-size: 2;
+}
+pre code {
+  background: none; color: inherit; padding: 0; font-size: 1em; border-radius: 0;
+}
+
+/* ── Long display formulas: scroll inside their column, never overflow ── */
+mjx-container[display="true"] {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* ── TOC ── */
+div.toc {
+  background: var(--card-bg); padding: 14px 18px;
+  border: 1px solid var(--card-border); border-radius: var(--radius); margin-bottom: 22px;
+}
+div.toc ul { padding-left: 18px; }
+div.toc li { margin: 3px 0; font-size: 0.95em; }
+
+/* ── Priority tags ── */
+.tag-must   { background: #fee2e2; color: #991b1b; padding: 1px 6px; border-radius: 3px; font-size: 0.82em; font-weight: 600; }
+.tag-key    { background: #fef3c7; color: #92400e; padding: 1px 6px; border-radius: 3px; font-size: 0.82em; font-weight: 600; }
+.tag-freq   { background: #dbeafe; color: #1e40af; padding: 1px 6px; border-radius: 3px; font-size: 0.82em; font-weight: 600; }
+.tag-info   { background: #f0fdf4; color: #166534; padding: 1px 6px; border-radius: 3px; font-size: 0.82em; font-weight: 600; }
+
+/* ── Checkpoint self-test ── */
+.checkpoint {
+  background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius);
+  padding: 10px 16px; margin: 18px 0;
+  font-size: 0.95em;
+}
+.checkpoint::before {
+  content: '🧠 自测：';
+  font-weight: 700; color: #1e40af;
+}
+.checkpoint .cp-answer { margin-top: 10px; border-top: 1px dashed #bfdbfe; padding-top: 8px; }
+.checkpoint .cp-answer summary {
+  cursor: pointer; color: #1e40af; font-weight: 600; user-select: none;
+  list-style: none;
+}
+.checkpoint .cp-answer summary::before { content: '💡 '; }
+.checkpoint .cp-answer summary::-webkit-details-marker { display: none; }
+.checkpoint .cp-answer[open] summary { margin-bottom: 6px; }
+.checkpoint .cp-answer ol, .checkpoint .cp-answer p { font-weight: 400; color: var(--ink); }
+
+/* ── TL;DR summary ── */
+.tldr {
+  background: #fefce8; border-left: 3px solid #eab308;
+  padding: 8px 14px; margin: 10px 0;
+  font-weight: 600; font-size: 0.95em;
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  body { max-width: 100%; padding: 12px 10px 40px; font-size: 11pt; }
+  h1 { font-size: 1.3em; }
+  h2 { font-size: 1.12em; }
+  table { font-size: 0.85em; }
+  td, th { padding: 4px 6px; }
+  pre { font-size: 0.85em; padding: 6px; }
+}
+@media (max-width: 400px) {
+  body { padding: 8px 6px 32px; font-size: 10.5pt; }
+}
+
+/* === Interactive Test Styles === */
+
+/* ── Score box ── */
+#score-box {
+  display: none; background: var(--paper-dark); color: var(--ink);
+  padding: 16px 20px; border-radius: var(--radius); margin: 14px 0;
+  text-align: center; border: 1px solid var(--card-border);
+}
+#score-box .score-num { font-size: 2.2em; font-weight: 700; }
+#score-box .score-label { font-size: 0.85em; color: var(--ink-light); }
+
+/* ── Question card ── */
+.q-card {
+  background: var(--card-bg); border: 1px solid var(--card-border);
+  border-radius: var(--radius); padding: 12px 14px; margin: 10px 0;
+  transition: all 0.15s;
+}
+.q-card.correct { border-left: 3px solid var(--correct); background: #f7fdf4; }
+.q-card.wrong   { border-left: 3px solid var(--wrong); background: #fef9f9; }
+
+.q-num  { font-weight: 700; font-size: 0.98em; margin-bottom: 4px; }
+.q-text { margin-bottom: 8px; font-size: 0.98em; }
+
+/* ── Options (compact) ── */
+.option {
+  display: block; padding: 4px 10px; margin: 3px 0;
+  border: 1px solid var(--card-border); border-radius: 4px;
+  cursor: pointer; transition: all 0.12s; font-size: 0.93em;
+  background: #fefcf5;
+}
+.option:hover            { background: #f0ede0; }
+.option input            { margin-right: 6px; }
+.option.selected         { border-color: var(--accent); background: #eff6ff; }
+.option.correct-answer   { border-color: var(--correct); background: var(--correct-bg); }
+.option.wrong-answer     { border-color: var(--wrong); background: var(--wrong-bg); }
+
+/* ── Textareas (compact) ── */
+.q-textarea {
+  width: 100%; min-height: 56px; border: 1px solid var(--card-border);
+  border-radius: 4px; padding: 6px 10px; font-family: inherit;
+  font-size: 0.93em; background: #fefcf5; resize: vertical;
+}
+.q-textarea:focus { outline: none; border-color: var(--accent); }
+.q-code {
+  font-family: "Consolas", "Monaco", "Courier New", monospace;
+  font-size: 0.88em; line-height: 1.5; background: #1e1e2e; color: #e0e0e0;
+  tab-size: 4; white-space: pre;
+}
+.q-code:focus { border-color: var(--accent); }
+
+/* ── Partial-credit badge ── */
+.badge-partial { background: #fef3c7; color: #92400e; }
+.q-card.partial { border-color: #f59e0b; }
+
+/* ── Result after grading ── */
+.result {
+  display: none; margin-top: 8px; padding: 8px 12px;
+  background: #fefcf5; border: 1px solid var(--card-border);
+  border-radius: 4px; font-size: 0.9em; line-height: 1.6;
+}
+.result .badge {
+  display: inline-block; padding: 1px 9px; border-radius: 3px;
+  font-weight: 700; font-size: 0.82em; margin-right: 6px;
+}
+.badge-ok  { background: var(--correct-bg); color: #166534; }
+.badge-no  { background: var(--wrong-bg); color: #991b1b; }
+.badge-ref { background: #dbeafe; color: #1e40af; }
+
+.result .explanation { margin-top: 4px; color: var(--ink); }
+.result .pitfall { color: #b45309; margin-top: 3px; font-size: 0.9em; }
+
+/* ── Grading button ── */
+.grading-bar { text-align: center; margin: 20px 0; }
+.grading-bar button {
+  font-size: 1em; padding: 8px 32px; background: var(--accent);
+  color: #fff; border: none; border-radius: var(--radius);
+  cursor: pointer; font-weight: 600; letter-spacing: 0.3px;
+}
+.grading-bar button:hover     { background: var(--accent-hover); }
+.grading-bar button:disabled  { background: #bbb; cursor: not-allowed; }
+
+
+/* ── Notion-style slide cross-reference layout ── */
+/* Override base.css body max-width (860px); fill the viewport edge-to-edge,
+   capped only on ultra-wide screens for readability. */
+body { max-width: 2400px; width: 96vw; padding-left: 2vw; padding-right: 2vw; }
+.kn-layout { display: flex; gap: 36px; align-items: flex-start; width: 100%; margin: 0 auto; }
+.kn-main { flex: 1 1 auto; min-width: 0; overflow-x: clip; }
+.kn-main mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+.kn-rail { flex: 0 0 32%; max-width: 520px; min-width: 300px; position: sticky; top: 12px;
+  align-self: flex-start; max-height: calc(100vh - 30px); overflow-y: auto; padding-right: 4px; }
+.kn-rail-title { font-weight: 700; color: var(--ink-light); font-size: 0.9em; margin-bottom: 10px;
+  padding-bottom: 6px; border-bottom: 1px solid var(--divider); }
+.slide-card { border: 1px solid var(--card-border); border-radius: var(--radius);
+  background: var(--card-bg); padding: 8px; margin-bottom: 14px; }
+.slide-card-label { font-size: 0.78em; color: var(--ink-light); margin-bottom: 6px; }
+.slide-img { width: 100%; height: auto; border-radius: 4px; cursor: zoom-in; display: block;
+  border: 1px solid var(--divider); background: #fff; }
+.slide-text-only { font-size: 0.78em; line-height: 1.5; color: var(--ink-light);
+  padding: 8px 10px; background: #fff; border-radius: 4px; border: 1px solid var(--divider);
+  max-height: 200px; overflow-y: auto; }
+.slide-text { margin-top: 6px; font-size: 0.85em; }
+.slide-text summary { cursor: pointer; color: var(--accent); user-select: none; }
+.slide-text-body { margin-top: 6px; color: var(--ink-light); line-height: 1.6;
+  max-height: 220px; overflow-y: auto; padding: 6px 8px; background: #fff;
+  border-radius: 4px; border: 1px solid var(--divider); }
+/* heading-side page chips */
+.pg-chip { display: inline-block; font-size: 0.72em; font-weight: 600; color: var(--accent);
+  background: #eff4ff; border: 1px solid #cfe0ff; border-radius: 10px; padding: 0 7px;
+  margin-left: 6px; cursor: pointer; vertical-align: middle; }
+.pg-chip:hover { background: #dbe8ff; }
+.slide-card.flash { animation: slideflash 1.2s ease; }
+@keyframes slideflash { 0%,100%{box-shadow:none;} 30%{box-shadow:0 0 0 3px var(--accent);} }
+/* lightbox */
+#epa-lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none;
+  align-items: center; justify-content: center; z-index: 9999; cursor: zoom-out; }
+#epa-lightbox img { max-width: 94vw; max-height: 94vh; border-radius: 6px; }
+/* Tablet / narrow desktop: keep two columns but rebalance + tighten margins */
+@media (max-width: 1280px) {
+  body { width: 98vw; padding-left: 1vw; padding-right: 1vw; }
+  .kn-layout { gap: 24px; }
+  .kn-main { flex: 1 1 54%; }
+  .kn-rail { flex: 1 1 46%; }
+}
+/* Mobile: stack the rail below the notes */
+@media (max-width: 900px) {
+  body { width: 100%; padding-left: 12px; padding-right: 12px; }
+  /* align-items:stretch is critical — in a COLUMN flex, flex-start would size
+     children to max-content (overflowing the viewport). */
+  .kn-layout { flex-direction: column; align-items: stretch; gap: 16px; }
+  .kn-main { flex: none; width: 100%; }
+  .kn-rail { position: static; flex: none; max-width: 100%; width: 100%; min-width: 0; max-height: none; }
+}
+
+
+/* ── Combined page: top tab bar (清单 | 题目) ── */
+#epa-tabs { display: flex; gap: 0; justify-content: center; margin: 6px auto 22px;
+  max-width: 520px; border: 1px solid var(--divider); border-radius: 10px; overflow: hidden; }
+#epa-tabs .tab-btn { flex: 1; padding: 10px 18px; cursor: pointer; border: none;
+  background: var(--paper-dark); color: var(--ink-light); font-size: 1.02em; font-weight: 600;
+  font-family: inherit; transition: background .15s, color .15s; }
+#epa-tabs .tab-btn + .tab-btn { border-left: 1px solid var(--divider); }
+#epa-tabs .tab-btn.active { background: var(--accent); color: #fff; }
+#epa-tabs .tab-btn:not(.active):hover { background: #efe7d3; color: var(--ink); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+/* keep the test readable/centered even though the body is wide for the rail */
+#panel-test { max-width: 980px; margin: 0 auto; }
+@media print { #epa-tabs { display: none; } .tab-panel { display: block !important; } }
+
+
+
+/* Collapsible H3 sections */
+.kn-collapse-toggle { display: inline-block; cursor: pointer; font-size: 0.85em; margin-left: 8px;
+  color: var(--accent); user-select: none; vertical-align: middle; }
+.kn-collapse-toggle:hover { color: var(--accent-hover); }
+.kn-collapse-body { overflow: hidden; transition: max-height 0.3s ease; }
+.kn-collapse-body.collapsed { max-height: 0 !important; }
+.kn-collapse-global { display: inline-block; margin: 0 4px; padding: 2px 10px; border: 1px solid var(--divider);
+  border-radius: 12px; font-size: 0.78em; cursor: pointer; background: var(--card-bg); color: var(--ink-light); }
+.kn-collapse-global:hover { background: var(--divider); }
+/* Dark mode */
+body.dark { --paper: #1a1a2e; --ink: #e0e0e0; --ink-light: #aaa; --card-bg: #222244;
+  --card-border: #3a3a5c; --divider: #3a3a5c; --paper-dark: #16162a; --accent: #64b5f6;
+  --tag-bg: #3d3520; --tag-text: #f0c060; background: var(--paper); color: var(--ink); }
+body.dark .kp { color: #ffd700; background: #3d3520; }
+body.dark blockquote { background: #2a1a1a; border-left-color: #ff6b6b; }
+body.dark .checkpoint { background: #1a2a1a; border-color: #4caf50; }
+body.dark th { background: #222244; }
+body.dark .slide-card { background: #222244; border-color: #3a3a5c; }
+body.dark .slide-text-body { background: #1a1a2e; }
+body.dark .pg-chip { background: #1a3a5c; border-color: #2a5a8c; }
+body.dark .chapter-nav .nav-select { background: #222244; color: #e0e0e0; border-color: #3a3a5c; }
+body.dark #epa-tabs .tab-btn { background: #222244; color: #aaa; }
+body.dark #epa-tabs .tab-btn:not(.active):hover { background: #2a2a4a; }
+body.dark .toc { background: #222244; }
+body.dark .tldr { background: #3d3520; }
+#dark-toggle { position: fixed; top: 12px; right: 16px; z-index: 9999; border: 1px solid var(--divider);
+  border-radius: 50%; width: 36px; height: 36px; font-size: 1.1em; cursor: pointer;
+  background: var(--card-bg); color: var(--ink); display: flex; align-items: center; justify-content: center; }
+@media print { #dark-toggle { display: none; } }
+
+</style>
+</head>
+<body>
+
+<header id="exampass-header">
+  <div class="header-left"><span class="header-brand">ExamPass Assistant</span></div>
+  <div class="header-right"><span class="header-url">github.com/WUBING2023/ExamPass-Assistant</span></div>
+</header>
+<hr class="header-divider">
+
+<h1>第六讲 编码器与PID</h1><div id="epa-tabs" class="no-print"><button class="tab-btn active" data-tab="kn">📖 知识清单</button><button class="tab-btn" data-tab="test">📝 章节测试</button></div><div id="panel-kn" class="tab-panel active"><div class="kn-layout"><div class="kn-main"><h1></h1>
+<div class="toc">
+<h2>目录</h2>
+<ul>
+<li><a href="#s28446873">一、编码器——电机的"里程表" 必考</a></li>
+  <li><a href="#s43994123">▼怎么判断正转还是反转？</a></li>
+  <li><a href="#s51747238">▼速度怎么算？</a></li>
+<li><a href="#s14986043">二、PID 控制——让电机自己"跟上来" 必考</a></li>
+  <li><a href="#s10918332">▼三个人配合开车——一个比喻</a></li>
+  <li><a href="#s56713575">▼PID 算出来的是什么？——给一个例子</a></li>
+  <li><a href="#s20953641">▼怎么调 PID？——三步法（先单后双）</a></li>
+  <li><a href="#s88211156">▼常见调参现象速查</a></li>
+<li><a href="#s62375459">三、速度闭环——把编码器和 PID 串起来 必考</a></li>
+  <li><a href="#s33338703">▼核心代码——必须能默写</a></li>
+  <li><a href="#s49866154">▼🔬 配套实验</a></li>
+</ul>
+</div>
+<h2 id="s28446873">一、编码器——电机的"里程表" <span class="tag-must">必考</span><span class="pg-chip" data-page="slide_2">页2</span><span class="pg-chip" data-page="slide_3">页3</span><span class="pg-chip" data-page="slide_4">页4</span><span class="pg-chip" data-page="slide_5">页5</span></h2>
+
+<p><strong>想象一下：</strong>你开车，仪表盘上有里程表和转速表——你知道跑了多远、跑得多快。编码器给电机提供完全一样的东西：转了多少圈、转得多快、往哪个方向转。没有编码器，PID 就是"瞎开"——发 PWM 指令但不知道电机实际转没转。</p>
+
+<div class="tldr"><span class="kp">编码器 = 测量旋转位置、速度、方向的传感器。增量霍尔编码器输出 AB 两相——看 A↑时 B 的电平判方向，统计脉冲数算速度。</span></div>
+
+<h3 id="s43994123"><span class="kn-collapse-toggle" onclick="var b=this.parentElement.nextElementSibling;b.classList.toggle(\'collapsed\');this.textContent=b.classList.contains(\'collapsed\')?\'▶\':\'▼\'">▼</span>怎么判断正转还是反转？</h3><div class="kn-collapse-body">
+<p>编码器有两根信号线 A 和 B，它们输出的方波不是对齐的——B 比 A 差 90°。利用这个相位差就能判断方向：</p>
+<table>
+  <tr><th>方向</th><th>A↑（上升沿）时 B 是什么</th><th>A↓（下降沿）时 B 是什么</th></tr>
+  <tr><td>正转</td><td>低电平</td><td>高电平</td></tr>
+  <tr><td>反转</td><td>高电平</td><td>低电平</td></tr>
+</table>
+<p>原理很简单：正转时 A 领先 B 90°，所以 A 变高时 B 还没变（低）。反转时 B 领先 A 90°，A 变高时 B 已经变高了。把握住"看 A 变时 B 是什么"就够了。</p>
+</div>
+<h3 id="s51747238"><span class="kn-collapse-toggle" onclick="var b=this.parentElement.nextElementSibling;b.classList.toggle(\'collapsed\');this.textContent=b.classList.contains(\'collapsed\')?\'▶\':\'▼\'">▼</span>速度怎么算？</h3><div class="kn-collapse-body">
+<p><strong>第一步：</strong>算出这段时间内轮子转了多少圈——把编码器计数值除以每圈脉冲数。</p>
+<p>$n = \frac{count}{PPR}$（圈）</p>
+<p><strong>第二步：</strong>换成线速度——一圈走多远？周长 2πr。</p>
+<p>$v = 2\pi r \times \frac{count}{PPR \times \Delta t}$</p>
+<p><strong>工程上更推荐差值法而非清零法：</strong>每次读取保存当前值，下次用新值减旧值=Δcount。清零法在"读"和"清"两个操作间可能丢失脉冲，差值法则不会。另外，M 法（计脉冲数）低速时计数值少、误差大——低于几十 rpm 时要改用 T 法（测脉宽）。</p>
+
+<blockquote>几个隐蔽的坑：① PPR 搞混——如果用了 4 倍频，PPR 要乘以 4；② 轮子打滑时编码器读数虚高——这是里程计最大的误差来源；③ 读完没清零（或没用差值法）——计数器溢出后读数跳跃。</blockquote>
+</div>
+<h2 id="s14986043">二、PID 控制——让电机自己"跟上来" <span class="tag-must">必考</span><span class="pg-chip" data-page="slide_6">页6</span><span class="pg-chip" data-page="slide_7">页7</span><span class="pg-chip" data-page="slide_8">页8</span><span class="pg-chip" data-page="slide_9">页9</span><span class="pg-chip" data-page="slide_10">页10</span><span class="pg-chip" data-page="slide_11">页11</span></h2>
+
+<p><strong>先讲一个故事：</strong>你要开车跟上前车，保持 50 米车距。你眼睛看当前车距（传感器=编码器），大脑判断差了多少（控制器=PID），脚踩油门刹车（执行器=PWM→电机）。只看当前差距踩油门 = 比例控制 P。但只用 P 会怎样？车距稳定在 55 米而不是 50 米——因为车距越近你越松油门，松到刚好平衡时车距还没到 50。这个差就是<strong>稳态误差（静差）</strong>——只有 P 控制器时，偏差趋零则输出也趋零，但维持目标转速需要一定的驱动力，两者平衡时偏差不为零，这就是静差的本质。</p>
+
+<div class="tldr"><span class="kp">PID 三个量：P 负责"快"（看当前差距）、I 负责"准"（记住一直以来的差距）、D 负责"稳"（看差距变化趋势，提前刹车）。公式：u = Kp×e + Ki×Σe + Kd×(e(k)-e(k-1))。其中 e = Target - Actual。<strong>特别注意：PWM 频率公式分母是 (PSC+1)×(ARR+1)——两个 +1 都不能忘！</strong>因为计数器从 0 开始数，PSC=71 需要 72 个时钟周期。</span></div>
+
+<h3 id="s10918332"><span class="kn-collapse-toggle" onclick="var b=this.parentElement.nextElementSibling;b.classList.toggle(\'collapsed\');this.textContent=b.classList.contains(\'collapsed\')?\'▶\':\'▼\'">▼</span>三个人配合开车——一个比喻</h3><div class="kn-collapse-body">
+<table>
+  <tr><th>角色</th><th>干什么的</th><th>调大了什么效果</th><th>调小了什么效果</th></tr>
+  <tr><td>P（比例）</td><td>看当前车距踩油门——远就踩大</td><td>跟得快但容易冲过头（超调）</td><td>跟得慢，半天到不了目标</td></tr>
+  <tr><td>I（积分）</td><td>记住一路上一直偏了多少，补一脚</td><td>消除静差快但可能振荡</td><td>静差消不掉，一直差一点</td></tr>
+  <tr><td>D（微分）</td><td>看速度变化趋势——冲太快先收油</td><td>防超调好但系统变迟钝</td><td>冲过头刹不住</td></tr>
+</table>
+</div>
+<h3 id="s56713575"><span class="kn-collapse-toggle" onclick="var b=this.parentElement.nextElementSibling;b.classList.toggle(\'collapsed\');this.textContent=b.classList.contains(\'collapsed\')?\'▶\':\'▼\'">▼</span>PID 算出来的是什么？——给一个例子</h3><div class="kn-collapse-body">
+<p>目标 2000rpm，当前 1900rpm。偏差 e=100。</p>
+<p>P 项：Kp × 100 = 0.4 × 100 = 40。当前差距贡献 40。</p>
+<p>I 项：Ki × 累积偏差 = 0.01 × 500 = 5。历史上的偏差累积贡献 5。</p>
+<p>D 项：Kd × (本次偏差-上次偏差) = 0.2 × (100-80) = 0.2 × 20 = 4。偏差在增大→说明转速在远离目标→D 为正，帮 P 一起追赶。</p>
+<p>总输出 = 40 + 5 + 4 = 49。这个 49 就是加到 PWM 上的修正量。</p>
+</div>
+<h3 id="s20953641"><span class="kn-collapse-toggle" onclick="var b=this.parentElement.nextElementSibling;b.classList.toggle(\'collapsed\');this.textContent=b.classList.contains(\'collapsed\')?\'▶\':\'▼\'">▼</span>怎么调 PID？——三步法（先单后双）</h3><div class="kn-collapse-body">
+<ol>
+  <li><strong>先 P：</strong>KI=KD=0。从 0 慢慢增大 KP，看电机转速曲线——出现"微微超调、轻微振荡"时的 KP 就是临界值 KP0。每次只动一个参数。</li>
+  <li><strong>再 I：</strong>保留 KP0。从 0 增大 KI，直到静差消失（实际转速稳定后=目标转速），确定 KI0。</li>
+  <li><strong>最后 D：</strong>保留 KP0+KI0。从 0 增大 KD，直到振荡消失但系统不过于迟钝，确定 KD0。</li>
+</ol>
+</div>
+<h3 id="s88211156"><span class="kn-collapse-toggle" onclick="var b=this.parentElement.nextElementSibling;b.classList.toggle(\'collapsed\');this.textContent=b.classList.contains(\'collapsed\')?\'▶\':\'▼\'">▼</span>常见调参现象速查</h3><div class="kn-collapse-body">
+<table>
+  <tr><th>现象</th><th>可能原因</th><th>怎么处理</th></tr>
+  <tr><td>越调越快/反向满速</td><td>编码器方向反/PID输出方向反</td><td>先检查编码器方向，再检查PID输出符号</td></tr>
+  <tr><td>大幅震荡</td><td>Kp 过大</td><td>降 Kp</td></tr>
+  <tr><td>长期差一点（静差）</td><td>Ki 太小</td><td>加 Ki</td></tr>
+  <tr><td>超调后回不来</td><td>Ki 太大/积分饱和</td><td>限制积分上限</td></tr>
+  <tr><td>速度抖动</td><td>编码器噪声/dt 不稳定</td><td>固定采样周期，加滤波</td></tr>
+</table>
+
+<blockquote><strong>两个最隐蔽的 PID bug：</strong>① <strong>积分饱和</strong>——输出已经到上限（PWM 100%）了但偏差还是正→积分还在累加→等到需要减速时，积分退不出来，电机还在猛冲。解决：输出限幅时积分也同时限幅。② <strong>微分冲击</strong>——目标值突然跳变（比如从 1000rpm 跳到 2000rpm）→D 项瞬间巨大→电机猛冲。解决：微分先行——只对反馈值（实际转速）微分，不对目标值微分。另外，工程上电机速度环更推荐<strong>增量式 PID</strong>：Δu = Kp×Δe + Ki×e(k) + Kd×(e(k)-2e(k-1)+e(k-2))。增量式天然不积分饱和，输出是"变化量"而非"绝对值"。</blockquote>
+</div>
+<h2 id="s62375459">三、速度闭环——把编码器和 PID 串起来 <span class="tag-must">必考</span></h2>
+
+<h3 id="s33338703"><span class="kn-collapse-toggle" onclick="var b=this.parentElement.nextElementSibling;b.classList.toggle(\'collapsed\');this.textContent=b.classList.contains(\'collapsed\')?\'▶\':\'▼\'">▼</span>核心代码——必须能默写</h3><div class="kn-collapse-body">
+
+<p><strong>PID 结构体定义：</strong></p>
+<pre><code>typedef struct {
+    float Kp, Ki, Kd;
+    float Error, LastError, Integral, Output;
+} PID_t;</code></pre>
+<p><strong>编码器读取（差值法）：</strong></p>
+<pre><code>int16_t Encoder_Get(void) {
+    int16_t Temp;
+    Temp = TIM_GetCounter(TIM3);   // 读取当前脉冲计数
+    TIM_SetCounter(TIM3, 0);       // 计数器归零，下次读的就是增量
+    return Temp;                   // 返回本周期脉冲数
+}</code></pre>
+<p><strong>PID 计算（位置式）：</strong></p>
+<pre><code>float PID_Calc(PID_t *pid, float Target, float Actual) {
+    pid->Error = Target - Actual;             // 1. 算偏差
+    pid->Integral += pid->Error;               // 2. 累积历史偏差
+    pid->Output = pid->Kp * pid->Error          // 3. P项
+                + pid->Ki * pid->Integral       //    I项
+                + pid->Kd * (pid->Error         //    D项
+                   - pid->LastError);
+    pid->LastError = pid->Error;               // 4. 保存本次偏差
+    return pid->Output;                         // 5. 返回控制量
+}</code></pre>
+
+
+<blockquote><strong>调 PID 前的硬前置条件（没满足别开始调）：</strong>电机方向正确、编码器方向正确（正转时计数增加）、速度计算单位统一（m/s 还是 rpm 要一致）、PWM 输出有限幅（0~ARR）、机械没有明显卡滞。没做完电机方向标定表之前，不要开始整车 PID 调参。</blockquote>
+
+<blockquote>没编码器就别谈闭环——先确认编码器读数正常再调 PID。PID 输出要限幅（PWM 占空比 0~100%），不能给负值或超 100%。采样周期一定要用硬件定时器固定——周期时快时慢，PID 效果就时好时坏。</blockquote>
+
+<div class="checkpoint">PID 的 P、I、D 三项各基于什么来修正控制量？为什么只有 P 控制时系统会有稳态误差？</div>
+<details class="cp-answer"><summary>点我看答案</summary>P 基于当前偏差；I 基于历史累积偏差；D 基于偏差变化趋势（本次减上次）。只有 P 时存在静差：因为 P 输出正比于偏差，偏差趋于零时 P 输出也趋于零，但维持目标需要一定的驱动力——两者平衡时偏差不为零。</details>
+
+<div class="epa-no-print" style="margin-top:32px;padding:16px;background:#f0fdf4;border:2px solid #22c55e;border-radius:8px;"></div>
+<h3 id="s49866154"><span class="kn-collapse-toggle" onclick="var b=this.parentElement.nextElementSibling;b.classList.toggle(\'collapsed\');this.textContent=b.classList.contains(\'collapsed\')?\'▶\':\'▼\'">▼</span>🔬 配套实验</h3><div class="kn-collapse-body">
+<p style="font-size:0.9em;color:#555;">学完本讲后，做以下实验巩固：</p>
+<ul style="line-height:2;">
+<li><strong>实验09 编码器测速</strong> — 定时器编码器模式读取脉冲计算速度</li>
+<li><strong>实验10 PID速度闭环</strong> — 编码器反馈+PID控制实现速度闭环</li>
+<li><strong>实验14 编码器方向与PWM方向一致性</strong> — 确认正转时编码器计数增加</li>
+<li><strong>实验18 PID速度闭环验收</strong> — 串口输入目标速度观察实际速度跟随</li>
+</ul>
+<p style="font-size:0.82em;color:#888;">详细实验步骤见知识库「07_最小实验」目录。</p>
+</div></div></div><aside class="kn-rail"><div class="kn-rail-title">📑 原始幻灯片对照</div><div class="slide-card" id="slide-p1" data-page="1"><div class="slide-card-label">第1页</div><div class="slide-text-only">编码器与PID控制</div></div>
+<div class="slide-card" id="slide-p2" data-page="2"><div class="slide-card-label">第2页</div><div class="slide-text-only">霍尔编码器<br>霍尔编码器概述：<br>霍尔编码器（Hall Encoder）是一种用于测量旋转位置和方向的传感器。它通过感应磁场变化来测量旋转轴的位置和方向。霍尔编码器通常由霍尔传感器、磁极和信号处理电路组成。磁极固定在旋转轴上，随着轴的旋转，磁场的变化被感应到，传感器可以测量这些变化并将它们转化为数字信号。这个数字信号表示旋转轴相对于一个参考位置的旋转角度和方向。<br>霍尔编码原理：<br>霍尔编码器是一种通过磁电转换将输出轴上的机械几何位移量转换成脉冲或数字量的传感器。由霍尔码盘和霍尔元件组成。霍尔码盘是在一定直径的圆板上等分地布置有不同的磁极。霍尔码盘与电动机同轴，电动机旋转时，霍尔元件检测输出若干脉冲信</div></div>
+<div class="slide-card" id="slide-p3" data-page="3"><div class="slide-card-label">第3页</div><div class="slide-text-only">霍尔编码器<br>霍尔编码器有 AB 相输出，所以不仅可以测速，还可以辨别转向。根据接线说明可以看到，我们只需给编码器电源 5V 供电，在电机转动的时候即可通过 AB 相输出相位差90°方波信号。编码器可以直接连接到单片机 IO 。</div></div>
+<div class="slide-card" id="slide-p4" data-page="4"><div class="slide-card-label">第4页</div><div class="slide-text-only">读取霍尔编码器数据<br>从上面波形图不难看出，当波形向左移动时，通道A产生上升沿时，通道B永远是低电平，通道A产生下降时，通道B永远是高电平；当波形向右移动时，通道A产生上升沿时，通道B永远是高电平，通道A产生下降时，通道B永远是低电平。此时如果电机正转会产生左移动的波形，反转会产生右移动的波形，我们就可以根据通道A产生上升沿时通道B的电平来判断电机的方向。并且通过通道A和通道B产生的边沿数量来获取电机转的角度。然后我们再统计单位时间（比如1s）内通道A和通道B产生的边沿数量，就可以计算电机速度。</div></div>
+<div class="slide-card" id="slide-p5" data-page="5"><div class="slide-card-label">第5页</div><div class="slide-text-only">伪代码实现</div></div>
+<div class="slide-card" id="slide-p6" data-page="6"><div class="slide-card-label">第6页</div><div class="slide-text-only">要了解什么是PID，我们得先弄清楚为什么要PID。众所周知，我们的电机驱动模型在假设输入量确定（为目标转速），输出量确定（PWM一定）时，系统的传递函数模型可以用一个表达式进行表征，并且该传递函数只和系统本身的特性有关。就好比输入x，传递函数就是y=2x，输出的自然就是2x了。但是，实际情况下输入量和系统都会有一个干扰量，输入电压也会波动，并且输入输出也并不完全成线性关系，这就导致了我们无法实际准确的表达传递函数，这会导致两点后果：第一，哪怕是同一型号规格，两个不同的电机在同PWM输出的时候转速是不同的；第二，同一个电机同PWM在不同路况下会受到干扰的影响，速度也是波动的。​ 这就意味着我们用</div></div>
+<div class="slide-card" id="slide-p7" data-page="7"><div class="slide-card-label">第7页</div><div class="slide-text-only">PID算法框图与公式<br>连续型：<br>离散型：</div></div>
+<div class="slide-card" id="slide-p8" data-page="8"><div class="slide-card-label">第8页</div><div class="slide-text-only">比例控制——基于偏差的修正<br>那么如何减缓这种超调？<br>P值越大，小车的反应越快，P值越小，小车的反应越慢，所以这三个小车第一次到达绿线的时间是不一样的。虽然P值大能够较快的到达绿线，但是反应比较剧烈，总是因为过快冲过了头。相反P值小的反应比较平缓，但是它反应太慢，我们有时候接受不了。</div></div>
+<div class="slide-card" id="slide-p9" data-page="9"><div class="slide-card-label">第9页</div><div class="slide-text-only">微分（D）控制可看作是给定一个阻力，D值过大，也就是小车靠近绿线的阻力过大，这样会让小车需要比较长的时间才能到达绿线上方。D值设置的过小，也就是小车靠近绿线的阻力过小，那微分控制(D)就不会对比例控制产生大的影响，所以虽然小车能够较快到达绿线，但小车需要多调整几次，在绿线的两侧往复几次后才能到达绿线上方行驶。<br>微分控制——基于偏差变化速率的修正</div></div>
+<div class="slide-card" id="slide-p10" data-page="10"><div class="slide-card-label">第10页</div><div class="slide-text-only">I值过大，积分控制（I）调整的力就会比较大，它在帮P的时候会用力过猛，会让小车冲过绿线，下次帮忙的时候还是用力过猛，P表示很无奈，毕竟I也是好心，经过几次调整后，小车终于回到绿线上面，但我们看小车的轨迹线产生了一定的振荡。I值过小，积分控制（I）调整的力就会比较小，就像有一个手无缚鸡之力的柔弱小鲜肉一样，帮不上太大的忙，所以小车回到正确轨迹的时间就会比较长。<br>积分控制—基于偏差记忆的修正</div></div>
+<div class="slide-card" id="slide-p11" data-page="11"><div class="slide-card-label">第11页</div><div class="slide-text-only">第一步：仅调比例项 P (去I/D)<br>将KI、KD置0，从0开始逐步增大KP值，每次微调后观察系统输出的动态响应。找到临界振荡点，记录使系统出现“小幅超调、轻微振荡”的KP0值。过程中KP过小反应迟钝跟不上目标；合适时出现小幅超调与轻微振荡；过大则剧烈振荡甚至硬件抖动失控。<br>第二步：引入积分项 I (保留P0)<br>基于KP0微调KP后，从0缓慢增大KI，利用积分作用逐步消除系统稳态误差。找到消除静态误差，确定能稳定消除静差且超调不大的KI0值。过程中KI过小静差难消；合适时静差归零且超调可控；过大则系统发散、长时间振荡不收敛。<br>第三步:	引入微分项 D (保留P0/I0)<br>固定KP0与KI0，缓</div></div>
+<div class="slide-card" id="slide-p12" data-page="12"><div class="slide-card-label">第12页</div><div class="slide-text-only">课后实践<br>L298N驱动板<br>直流有刷电机（带编码器）</div></div></aside></div></div><div id="panel-test" class="tab-panel"><h2 style="text-align:center">章节测试</h2>
+<p style="text-align:center;color:var(--ink-light);font-size:0.95em">共 11 题</p>
+
+<div id="score-box"><div class="score-num" id="score-num">0</div><div class="score-label">总分</div></div>
+<div id="questions-container"></div>
+<div class="grading-bar no-print"><button onclick="gradeAll()" id="grade-btn">提交批改</button></div></div>
+
+<script>
+window.__epaLightbox = function(src){
+  var lb = document.getElementById('epa-lightbox');
+  if(!lb){ lb = document.createElement('div'); lb.id='epa-lightbox';
+    lb.innerHTML='<img>'; document.body.appendChild(lb);
+    lb.addEventListener('click', function(){ lb.style.display='none'; }); }
+  lb.querySelector('img').src = src; lb.style.display='flex';
+};
+document.addEventListener('click', function(e){
+  var chip = e.target.closest('.pg-chip'); if(!chip) return;
+  var pg = chip.getAttribute('data-page');
+  var card = document.getElementById('slide-p'+pg);
+  if(card){ card.scrollIntoView({behavior:'smooth', block:'center'});
+    card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); }
+});
+// Shrink any display formula too wide for its column so it stays fully visible.
+window.__epaFitFormulas = function __epaFitFormulas(){
+  var list = document.querySelectorAll('.kn-main mjx-container[display="true"]');
+  for(var i=0;i<list.length;i++){
+    var m = list[i], parent = m.parentElement; if(!parent) continue;
+    m.style.fontSize=''; // reset to measure natural width
+    var avail = parent.clientWidth, w = m.scrollWidth;
+    if(avail>0 && w>avail){ m.style.fontSize=(avail/w*0.97*100).toFixed(1)+'%'; }
+  }
+}
+function __epaScheduleFit(){
+  if(window.MathJax && MathJax.startup && MathJax.startup.promise){
+    MathJax.startup.promise.then(__epaFitFormulas);
+  } else { setTimeout(__epaFitFormulas, 900); }
+}
+if(document.readyState!=='loading'){ __epaScheduleFit(); }
+else { document.addEventListener('DOMContentLoaded', __epaScheduleFit); }
+var __epaFitT=null;
+window.addEventListener('resize', function(){ clearTimeout(__epaFitT); __epaFitT=setTimeout(__epaFitFormulas,200); });
+</script>
+<script>
+var Q = [{"kc_id": "kc6.1", "cognitive_level": "understand", "difficulty": "basic", "type": "choice", "points": 4, "question": "霍尔编码器通过什么原理工作？", "options": ["光电反射", "电容感应", "超声波回波", "磁电转换，检测磁场变化"], "answer": 3, "explanation": "霍尔编码器通过磁电转换：旋转轴上固定磁极码盘→磁场变化→霍尔元件检测→输出脉冲。光电编码器用光电原理。", "pitfall": "霍尔=磁电，光电=光栅。"}, {"kc_id": "kc6.1", "cognitive_level": "apply", "difficulty": "medium", "type": "choice", "points": 4, "question": "霍尔编码器正转时，A 相上升沿时 B 相的电平是？", "options": ["低电平", "高阻态", "不确定", "高电平"], "answer": 0, "explanation": "正转（波形左移）：A↑时 B=低；A↓时 B=高。反转：A↑时 B=高；A↓时 B=低。", "pitfall": "正转 A↑→B=低；反转 A↑→B=高。"}, {"kc_id": "kc6.2", "cognitive_level": "understand", "difficulty": "basic", "type": "choice", "points": 4, "question": "PID 控制器中，仅用 P 控制时系统存在什么固有问题？", "options": ["响应速度为零", "完全不可控", "稳态误差（静差）", "一定会发散"], "answer": 2, "explanation": "仅 P 时存在静差：P 输出正比于偏差→偏差越小 P 输出越小→驱动力=阻力时停住→偏差不为零。需 I 项消除静差。", "pitfall": "静差是 P 控制的固有缺陷，不是参数没调好——只要只有 P 理论上必有静差。"}, {"kc_id": "kc6.3", "cognitive_level": "understand", "difficulty": "medium", "type": "choice", "points": 4, "question": "PID 中 I（积分）项的作用是？", "options": ["累积历史偏差消除稳态误差", "基于偏差变化率修正", "抑制超调", "增大系统带宽"], "answer": 0, "explanation": "I 累积历史上所有偏差，只要偏差存在就不断累加直到消除。抑制超调是 D 的作用。I 过大会发散振荡。", "pitfall": "I 消除静差，D 抑制超调。功能不可互换。"}, {"kc_id": "kc6.4", "cognitive_level": "apply", "difficulty": "medium", "type": "choice", "points": 4, "question": "PID 参数工程整定的正确顺序是？", "options": ["先 I 再 P 再 D", "先 P 再 I 再 D", "先 D 再 P 再 I", "PID 同时调"], "answer": 1, "explanation": "先 P（KI=KD=0 找临界点）→再 I（保留 KP0 消静差）→最后 D（保留 P0/I0 抑振荡）。每步只调一个参数。", "pitfall": "顺序不能乱——P 没调好系统不收敛，调 I 无意义。"}, {"kc_id": "kc6.3", "cognitive_level": "understand", "difficulty": "medium", "type": "choice", "points": 4, "question": "关于 PID 参数，以下说法错误的是？", "options": ["P 值过大→响应快但可能超调", "D 的作用是消除稳态误差", "D 值过大→响应变慢对噪声敏感", "I 值过大→消静差快但可能发散"], "answer": 1, "explanation": "D 的作用是抑制超调（超前修正），不是消除静差。消除静差是 I 的作用。", "pitfall": "D 抑制超调≠消除静差。两个功能不能搞混。"}, {"kc_id": "kc6.2", "cognitive_level": "remember", "difficulty": "basic", "type": "fill", "points": 3, "question": "PID 控制公式 u(k) = Kp×e(k) + Ki×Σe(j) + Kd×[____]。", "options": [], "answer": "e(k)-e(k-1)", "explanation": "D 项基于偏差变化率=e(k)-e(k-1)。若 e 在减小（趋向目标），D 为负→制动防超调。", "pitfall": "是 e(k)-e(k-1) 不是反过来。"}, {"kc_id": "kc6.4", "cognitive_level": "remember", "difficulty": "basic", "type": "fill", "points": 3, "question": "PID 参数整定第一步：KI 和 KD 都置为____，只调节 KP。", "options": [], "answer": [["0", "零"]], "explanation": "第一步 KI=KD=0，只调 KP。从 0 增大找小幅超调轻微振荡的临界 KP0。", "pitfall": "两个都要置零。D 在系统不稳定时加会放大噪声。"}, {"kc_id": "kc6.2", "cognitive_level": "apply", "difficulty": "hard", "type": "calc", "points": 8, "question": "电机速度闭环，目标 2000rpm。当前 1900(e=100)，上次 1920(e_last=80)，Σe=500。Kp=0.4,Ki=0.01,Kd=0.2。求 PID 输出 u(k) 并分析各项贡献。", "answer": -1, "explanation": "e=100。P=0.4×100=40。I=0.01×500=5。D=0.2×(100-80)=4。u=40+5+4=49。分析：P 贡献最大（偏差大），I 累积修正，D 为正（偏差在增大远离目标→D 帮 P 追赶）。评分：P/I/D 各 1.5 分，结果 1.5 分，分析 2 分。", "pitfall": "Error=Target-Actual 不要写反。D 正负看 e(k)-e(k-1)——偏差增大 D 为正(追赶)，减小 D 为负(制动)。"}, {"kc_id": "kc6.2", "cognitive_level": "analyze", "difficulty": "hard", "type": "essay", "points": 8, "question": "用「开车」做类比解释 PID 三项各自的作用，并说明为什么参数整定顺序必须是先 P、再 I、最后 D。", "answer": -1, "explanation": "P：看距离踩油门——远踩大近松。I：记住偏了多少补一脚——让你停在目的地。D：看车速收油——防冲过头。顺序原因：P 没调好系统不收敛，调 I 无意义（累积随机偏差）。D 对高频噪声敏感，P 不稳定时加 D 放大噪声。只有 P 临界稳定后，再依次消静差抑振荡才有意义。评分：三项类比各 1.5 分，顺序原因 3.5 分。", "pitfall": "P=快、I=准、D=稳——三个字概括。"}, {"kc_id": "kc6.5", "cognitive_level": "apply", "difficulty": "hard", "type": "short", "points": 6, "question": "请写出速度闭环控制的核心伪代码（包括 Encoder_Get、误差计算、PID_Calc、Motor_SetSpeed 四个步骤），并说明为什么必须先调通单电机再扩展到底盘。", "answer": -1, "explanation": "伪代码：Encoder_Get(&speed)→Error=Target-Speed→PID_Calc(Error,&Kp,&Ki,&Kd)→Motor_SetSpeed(PID_Output)。先单电机原因：单电机不稳定时直接调双电机，无法分辨是单个电机问题还是双电机耦合问题。先单电机调通 P→I→D，保证单轮速度闭环稳定，再扩展到底盘两个轮子独立闭环，最后加左右同步逻辑。", "pitfall": "没反馈就没闭环——必须确认编码器读数正常再开始调 PID。输出超范围要加限幅。"}];
+var LABELS = {"page_title": "章节测试", "section": {"choice": "一、选择题", "multi": "二、多选题", "tf": "三、判断题", "fill": "四、填空题", "short": "五、简答题", "calc": "六、计算题", "code": "七、代码题", "essay": "八、问答题", "comprehensive": "九、综合题"}, "section_order": ["choice", "multi", "tf", "fill", "short", "calc", "code", "essay", "comprehensive"], "points_suffix": "分", "true_label": "正确", "false_label": "错误", "placeholder": "在此作答...", "code_placeholder": "在此编写代码...", "pitfall_prefix": "易错提醒：", "correct_label": "正确", "wrong_label": "错误", "partial_label": "部分正确", "answer_prefix": "正确答案：", "reference_label": "参考答案", "graded_label": "已批改", "grade_button": "提交批改", "score_label": "总分", "duration_prefix": "满分 100 分 | 建议 ", "duration_suffix": " 分钟 | 选择答案后点击提交批改"};
+
+function tfAnswerIndex(ans) {
+  if (typeof ans === 'boolean') return ans ? 0 : 1;
+  if (typeof ans === 'number') return ans === 0 ? 0 : 1;
+  var s = ('' + ans).trim().toLowerCase();
+  var truthy = ['0', 't', 'true', 'vrai', 'vero', 'san', 'pravda'];
+  var falsy = ['1', 'f', 'false', 'faux', 'falso', 'nepravda'];
+  if (truthy.indexOf(s) !== -1) return 0;
+  if (falsy.indexOf(s) !== -1) return 1;
+  return ans ? 0 : 1;
+}
+
+function choiceAnswerIndex(ans, options) {
+  if (typeof ans === 'number') return ans;
+  var s = ('' + ans).trim();
+  if (/^[A-Za-z]$/.test(s)) return s.toUpperCase().charCodeAt(0) - 65;
+  if (/^\d+$/.test(s)) return parseInt(s, 10);
+  if (options) {
+    for (var i = 0; i < options.length; i++) {
+      if (('' + options[i]).trim() === s) return i;
+    }
+  }
+  return -1;
+}
+
+function fillBlankCount(text) {
+  return (text.match(/(_{2,})/g) || []).length;
+}
+
+function fillBlankAnswers(answer, count) {
+  if (Array.isArray(answer)) return answer;
+  if (count <= 1) return [answer];
+  var arr = [];
+  for (var i = 0; i < count; i++) arr.push(answer);
+  return arr;
+}
+
+function roundScore(score) {
+  var r = Math.round(score * 10) / 10;
+  return r === Math.floor(r) ? Math.floor(r) : r.toFixed(1);
+}
+
+function build() {
+  var container = document.getElementById('questions-container');
+  if (!container) { console.error('questions-container not found'); return; }
+
+  var order = LABELS.section_order || [];
+  Q.forEach(function(q, i) { q._i = i; });
+  Q.sort(function(a, b) {
+    var oa = order.indexOf(a.type);
+    if (oa === -1) oa = 99;
+    var ob = order.indexOf(b.type);
+    if (ob === -1) ob = 99;
+    return oa - ob || a._i - b._i;
+  });
+
+  var h = '';
+  var sec = '';
+  var titles = LABELS.section;
+
+  for (var i = 0; i < Q.length; i++) {
+    var q = Q[i];
+    if (q.type !== sec) {
+      sec = q.type;
+      if (titles[q.type]) h += '<h3>' + titles[q.type] + '</h3>';
+    }
+
+    var qid = 'q' + i;
+    h += '<div class="q-card" id="card-' + qid + '">';
+    h += '<div class="q-num">' + (i + 1) + '. (' + q.points + ' ' + (LABELS.points_suffix || '分') + ')</div>';
+
+    if (q.type === 'fill') {
+      h += '<div class="q-text">' + renderFill(q, qid) + '</div>';
+    } else {
+      h += '<div class="q-text">' + (q.question || q.stem || '') + '</div>';
+    }
+
+    if (q.type === 'choice') {
+      var opts = q.options || [];
+      for (var j = 0; j < opts.length; j++) {
+        h += '<label class="option" id="opt-' + qid + '-' + j + '" onclick="sel(\'' + qid + '\',' + j + ')">';
+        h += '<input type="radio" name="' + qid + '" value="' + j + '">' + String.fromCharCode(65 + j) + '. ' + opts[j] + '</label>';
+      }
+    } else if (q.type === 'multi') {
+      var mopts = q.options || [];
+      for (var k = 0; k < mopts.length; k++) {
+        h += '<label class="option" id="opt-' + qid + '-' + k + '" onclick="toggle(\'' + qid + '\',' + k + ')">';
+        h += '<input type="checkbox" name="' + qid + '" value="' + k + '">' + String.fromCharCode(65 + k) + '. ' + mopts[k] + '</label>';
+      }
+    } else if (q.type === 'tf') {
+      h += '<label class="option" id="opt-' + qid + '-0" onclick="sel(\'' + qid + '\',0)">';
+      h += '<input type="radio" name="' + qid + '" value="0">' + (LABELS.true_label || '正确') + '</label>';
+      h += '<label class="option" id="opt-' + qid + '-1" onclick="sel(\'' + qid + '\',1)">';
+      h += '<input type="radio" name="' + qid + '" value="1">' + (LABELS.false_label || '错误') + '</label>';
+    } else {
+      h += '<textarea class="q-textarea" id="text-' + qid + '" placeholder="' + (LABELS.placeholder || '请输入答案') + '" rows="3"></textarea>';
+    }
+
+    h += '<div class="result" id="result-' + qid + '">';
+    h += '<span class="badge" id="badge-' + qid + '"></span><span id="correct-' + qid + '"></span>';
+    h += '<div class="explanation">' + (q.explanation || '') + '</div>';
+    if (q.pitfall) {
+      h += '<div class="pitfall">' + (LABELS.pitfall_prefix || '⚠ ') + q.pitfall + '</div>';
+    }
+    h += '</div></div>';
+  }
+
+  container.innerHTML = h;
+
+  if (window.MathJax && MathJax.typesetPromise) {
+    MathJax.typesetPromise([container]).catch(function(err) { console.error(err); });
+  }
+}
+
+function renderFill(q, qid) {
+  var nBlanks = fillBlankCount(q.question || q.stem || '');
+  var k = 0;
+  var html = ('' + (q.question || q.stem)).replace(/(_{2,})/g, function() {
+    var inp = '<input type="text" class="fill-input" id="fill-' + qid + '-' + k + '" autocomplete="off" spellcheck="false">';
+    k++;
+    return inp;
+  });
+  if (k === 0) {
+    var n = fillBlankAnswers(q.answer, 1).length;
+    var ans = q.answer;
+    if (Array.isArray(ans)) n = Array.isArray(ans[0]) ? ans.length : (ans.length || 1);
+    if (n < 1) n = 1;
+    html += '<div class="fill-row">';
+    for (var b = 0; b < n; b++) {
+      if (n > 1) html += '<span class="fill-tag">' + (b + 1) + '.</span>';
+      html += '<input type="text" class="fill-input" id="fill-' + qid + '-' + b + '" autocomplete="off" spellcheck="false">';
+    }
+    html += '</div>';
+  }
+  return html;
+}
+
+document.addEventListener('DOMContentLoaded', build);
+if (document.readyState === 'interactive' || document.readyState === 'complete') { build(); }
+
+function sel(qid, idx) {
+  var prefix = 'opt-' + qid + '-';
+  var all = document.querySelectorAll('[id^="' + prefix + '"]');
+  for (var i = 0; i < all.length; i++) all[i].classList.remove('selected');
+  var target = document.getElementById('opt-' + qid + '-' + idx);
+  if (target) target.classList.add('selected');
+  var radio = document.querySelector('input[name="' + qid + '"][value="' + idx + '"]');
+  if (radio) radio.checked = true;
+}
+
+function toggle(qid, idx) {
+  var box = document.querySelector('input[name="' + qid + '"][value="' + idx + '"]');
+  var label = document.getElementById('opt-' + qid + '-' + idx);
+  if (!box) return;
+  box.checked = !box.checked;
+  if (label) label.classList.toggle('selected', box.checked);
+}
+
+function gradeAll() {
+  var score = 0;
+  for (var i = 0; i < Q.length; i++) {
+    var q = Q[i], qid = 'q' + i;
+    var card = document.getElementById('card-' + qid);
+    var result = document.getElementById('result-' + qid);
+    var badge = document.getElementById('badge-' + qid);
+    var correctEl = document.getElementById('correct-' + qid);
+    if (!card || !result) continue;
+    result.style.display = 'block';
+    if (q.type === 'choice' || q.type === 'tf') { score += gradeSingle(q, qid, card, badge, correctEl); }
+    else if (q.type === 'multi') { score += gradeMulti(q, qid, card, badge, correctEl); }
+    else if (q.type === 'fill') { score += gradeFill(q, qid, card, badge, correctEl); }
+    else { card.classList.add('correct'); badge.className = 'badge badge-ref'; badge.textContent = (LABELS.reference_label || '参考'); }
+  }
+  var sb = document.getElementById('score-box');
+  if (sb) { sb.style.display = 'block'; document.getElementById('score-num').textContent = roundScore(score); sb.scrollIntoView({behavior:'smooth'}); }
+  var opts = document.querySelectorAll('.option');
+  for (var a = 0; a < opts.length; a++) opts[a].style.pointerEvents = 'none';
+  var tas = document.querySelectorAll('.q-textarea');
+  for (var b = 0; b < tas.length; b++) tas[b].readOnly = true;
+}
+
+function gradeSingle(q, qid, card, badge, correctEl) {
+  var radio = document.querySelector('input[name="' + qid + '"]:checked');
+  var ansIdx = q.type === 'tf' ? tfAnswerIndex(q.answer) : choiceAnswerIndex(q.answer, q.options);
+  if (ansIdx < 0) { card.classList.add('correct'); badge.className = 'badge badge-ref'; badge.textContent = '参考'; return 0; }
+  if (radio && parseInt(radio.value) === ansIdx) {
+    card.classList.add('correct'); badge.className = 'badge badge-ok'; badge.textContent = (LABELS.correct_label || '正确'); return q.points || 0;
+  }
+  card.classList.add('wrong'); badge.className = 'badge badge-no'; badge.textContent = (LABELS.wrong_label || '错误');
+  correctEl.textContent = ' ' + (LABELS.correct_answer_label || '正确答案') + ': ' + String.fromCharCode(65 + ansIdx);
+  return 0;
+}
+
+function gradeMulti(q, qid, card, badge, correctEl) {
+  var boxes = document.querySelectorAll('input[name="' + qid + '"]');
+  var ansIdxs = q.answer;
+  if (!Array.isArray(ansIdxs)) { try { ansIdxs = JSON.parse(ansIdxs); } catch(e) { ansIdxs = [ansIdxs]; } }
+  var hit = 0, total = ansIdxs.length;
+  for (var k = 0; k < boxes.length; k++) {
+    var checked = boxes[k].checked;
+    var isAns = ansIdxs.indexOf(k) !== -1;
+    if (checked === isAns) hit++;
+  }
+  var earned = (hit === boxes.length) ? (q.points || 0) : Math.round((q.points || 0) * hit / boxes.length);
+  if (hit === boxes.length) { card.classList.add('correct'); badge.className = 'badge badge-ok'; badge.textContent = (LABELS.correct_label || '正确'); }
+  else if (hit > 0) { card.classList.add('partial'); badge.className = 'badge badge-partial'; badge.textContent = (LABELS.partial_label || '部分正确'); }
+  else { card.classList.add('wrong'); badge.className = 'badge badge-no'; badge.textContent = (LABELS.wrong_label || '错误'); }
+  return earned;
+}
+
+function gradeFill(q, qid, card, badge, correctEl) {
+  var nBlanks = fillBlankCount(q.question || q.stem || '');
+  var answers = fillBlankAnswers(q.answer, Math.max(nBlanks, 1));
+  var hit = 0;
+  if (nBlanks > 0) {
+    for (var b = 0; b < nBlanks; b++) {
+      var inp = document.getElementById('fill-' + qid + '-' + b);
+      if (!inp) continue;
+      var expect = answers[b] || answers[answers.length - 1] || '';
+      var expList = Array.isArray(expect) ? expect : [expect];
+      var val = inp.value.trim().replace(/\s+/g, '');
+      if (expList.some(function(e) { return ('' + e).replace(/\s+/g, '') === val; })) hit++;
+    }
+    var n = nBlanks;
+    if (hit === n) { card.classList.add('correct'); badge.className = 'badge badge-ok'; badge.textContent = (LABELS.correct_label || '正确'); }
+    else if (hit > 0) { card.classList.add('partial'); badge.className = 'badge badge-partial'; badge.textContent = (LABELS.partial_label || '部分正确'); }
+    else { card.classList.add('wrong'); badge.className = 'badge badge-no'; badge.textContent = (LABELS.wrong_label || '错误'); }
+    return Math.round((q.points || 0) * hit / n * 10) / 10;
+  }
+  return 0;
+}
+
+// ─── Timer ──────────────────────────────────────────────────────────
+window.__epaStartTime = Date.now();
+function __epaElapsed(){ var s=Math.floor((Date.now()-window.__epaStartTime)/1000),m=Math.floor(s/60); return (m>0?m+'分':'')+(s%60)+'秒'; }
+(function(){ var d=document.createElement('div'); d.id='epa-timer'; d.style.cssText='text-align:center;color:var(--ink-light);font-size:0.85em;margin:4px 0 12px'; d.textContent='用时: '+__epaElapsed(); setInterval(function(){ d.textContent='用时: '+__epaElapsed(); },30000); var t=document.getElementById('epa-tabs'); if(t)t.insertAdjacentElement('afterend',d); })();
+
+// ─── Wrong-book ─────────────────────────────────────────────────────
+window.__epaSaveWrong = function(){
+  var ids=[]; for(var i=0;i<Q.length;i++){ var c=document.getElementById('card-q'+i); if(c&&(c.classList.contains('wrong')||c.classList.contains('partial'))) ids.push(Q[i].id||i); }
+  try{ var k='epa-wrong-'+document.title, ex=JSON.parse(localStorage.getItem(k)||'[]'); ids.forEach(function(id){if(ex.indexOf(id)===-1)ex.push(id);}); localStorage.setItem(k,JSON.stringify(ex)); alert('已保存 '+ids.length+' 道错题'); }catch(e){alert('保存失败');}
+};
+
+// ─── Score detail ────────────────────────────────────────────────────
+window.__epaDetail = function(){
+  var h='<div style=\"max-width:700px;margin:20px auto\"><h3>成绩单</h3><table style=\"width:100%;font-size:0.9em\"><tr><th>#</th><th>知识点</th><th>题型</th><th>得分</th><th>状态</th></tr>';
+  for(var i=0;i<Q.length;i++){ var q=Q[i],c=document.getElementById('card-q'+i),st='未批改'; if(c&&c.classList.contains('correct'))st='OK'; else if(c&&c.classList.contains('wrong'))st='X'; else if(c&&c.classList.contains('partial'))st='~'; h+='<tr><td>'+(i+1)+'</td><td>'+(q.kc_id||'-')+'</td><td>'+q.type+'</td><td>'+(st==='OK'?q.points:st==='~'?Math.floor(q.points/2):st==='X'?0:'-')+'/'+q.points+'</td><td>'+st+'</td></tr>'; }
+  h+='</table></div>'; var o=document.getElementById('epa-detail'); if(o)o.remove(); var d=document.createElement('div'); d.id='epa-detail'; d.innerHTML=h; document.getElementById('panel-test').appendChild(d);
+};
+
+// ─── Shuffle ──────────────────────────────────────────────────────────
+window.__epaShuffle = function(){
+  var cont=document.getElementById('questions-container'); if(!cont)return;
+  var cards=Array.from(cont.querySelectorAll('.q-card'));
+  for(var i=cards.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); cont.insertBefore(cards[j],cards[i]); }
+};
+
+// ─── Toolbar inject ──────────────────────────────────────────────────
+(function(){
+  var to=setInterval(function(){
+    var cont=document.getElementById('questions-container'); if(!cont)return;
+    clearInterval(to);
+    var bar=document.createElement('div'); bar.className='no-print';
+    bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px';
+    bar.innerHTML='<button onclick=\"__epaSaveWrong()\" style=\"padding:4px 12px;border:1px solid var(--divider);border-radius:6px;background:var(--card-bg);cursor:pointer;font-size:0.82em\">保存错题</button>'
+      +'<button onclick=\"__epaDetail()\" style=\"padding:4px 12px;border:1px solid var(--divider);border-radius:6px;background:var(--card-bg);cursor:pointer;font-size:0.82em\">成绩单</button>'
+      +'<button onclick=\"__epaShuffle()\" style=\"padding:4px 12px;border:1px solid var(--divider);border-radius:6px;background:var(--card-bg);cursor:pointer;font-size:0.82em\">乱序题目</button>';
+    cont.insertBefore(bar, cont.firstChild);
+  }, 300);
+})();
+
+</script>
+<script>
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('#epa-tabs .tab-btn'); if(!btn) return;
+  var tab = btn.getAttribute('data-tab');
+  document.querySelectorAll('#epa-tabs .tab-btn').forEach(function(b){ b.classList.toggle('active', b===btn); });
+  document.querySelectorAll('.tab-panel').forEach(function(p){
+    p.classList.toggle('active', p.id === 'panel-' + tab); });
+  // The test panel is display:none on load, so build()'s MathJax typeset ran
+  // on hidden content (collapsing formula question cards to 0 height). Re-run
+  // build() the first time the panel is visible so it renders + typesets at the
+  // real size. Guarded so user answers aren't wiped on later switches.
+  if(tab === 'test' && !window.__epaTestBuilt){
+    window.__epaTestBuilt = true;
+    if(typeof build === 'function'){ try { build(); } catch(err){} }
+  }
+  if(window.__epaFitFormulas) setTimeout(window.__epaFitFormulas, 50);
+  window.scrollTo(0, 0);
+});
+</script>
+
+<script>
+(function(){
+  var btn = document.createElement('button');
+  btn.id = 'dark-toggle';
+  btn.textContent = '🌙';
+  btn.title = '切换暗色模式';
+  btn.addEventListener('click', function(){
+    document.body.classList.toggle('dark');
+    btn.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+    try { localStorage.setItem('epa-dark', document.body.classList.contains('dark') ? '1' : '0'); } catch(e){}
+  });
+  document.body.appendChild(btn);
+  if(localStorage.getItem('epa-dark') === '1') { document.body.classList.add('dark'); btn.textContent = '☀️'; }
+})();
+</script>
+
+<script src="epa-nav.js"></script>
+</body>
+</html>

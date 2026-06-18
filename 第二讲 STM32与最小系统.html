@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>第二讲 STM32与最小系统</title>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\(', '\)']],
+    displayMath: [['$$', '$$'], ['\[', '\]']]
+  }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"></script>
+<style>
+/* === ExamPass Shared Styles === */
+/* Paper-like warm background, clean typography, responsive */
+
+:root {
+  --paper: #fdf6e3;
+  --paper-dark: #f5ecd7;
+  --ink: #2c2c2c;
+  --ink-light: #555;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --divider: #d6c8a8;
+  --card-bg: #fef9ef;
+  --card-border: #e8dcc8;
+  --correct: #22c55e;
+  --correct-bg: #f0fdf4;
+  --wrong: #ef4444;
+  --wrong-bg: #fef2f2;
+  --tag-bg: #fef3c7;
+  --tag-text: #92400e;
+  --radius: 6px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: "Microsoft YaHei", "Noto Sans SC", "SimSun", sans-serif;
+  font-size: 12pt; line-height: 1.75; color: var(--ink);
+  max-width: 860px; margin: auto; padding: 24px 20px 60px;
+  background: var(--paper);
+}
+
+@media print {
+  body { font-size: 10.5pt; background: #fff; }
+  .no-print { display: none !important; }
+  h1, h2, h3 { page-break-after: avoid; }
+}
+
+/* ── Header ── */
+#exampass-header {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 6px 0; margin-bottom: 0;
+}
+.header-brand { font-size: 1.2em; font-weight: 700; color: #1a1a2e; letter-spacing: 0.3px; }
+.header-url  { font-size: 0.78em; color: #999; }
+.header-divider { border: none; border-top: 2px solid var(--divider); margin: 4px 0 20px 0; }
+
+/* ── Typography ── */
+h1 { font-size: 1.55em; text-align: center; border-bottom: 2px solid var(--divider); padding-bottom: 8px; margin-top: 0; }
+h2 { font-size: 1.25em; border-bottom: 1px solid var(--divider); padding-bottom: 4px; margin-top: 28px; }
+h3 { font-size: 1.08em; margin-top: 20px; color: var(--ink); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Tables ── */
+table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 0.95em; }
+td, th { border: 1px solid var(--card-border); padding: 5px 9px; text-align: left; }
+th { background: var(--paper-dark); font-weight: 700; }
+
+/* ── Knowledge point vs explanation ── */
+.kp { font-weight: 700; color: var(--ink); }           /* key point: bold dark */
+.exp { font-weight: 400; color: var(--ink-light); }    /* explanation: lighter */
+.exp em, .exp strong { color: var(--ink); }             /* emphasis inside explanation */
+
+/* ── Block elements ── */
+blockquote {
+  border-left: 3px solid #c0392b; background: #fef9ef;
+  padding: 6px 14px; margin: 10px 0; font-size: 0.95em;
+}
+/* Modern monospace stack — avoids the ugly Courier New fallback on Windows. */
+:root {
+  --mono: "Cascadia Code", "JetBrains Mono", "Fira Code", "Source Code Pro",
+          Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
+}
+code {
+  font-family: var(--mono);
+  background: #eee8d8; color: #8a4b1e;
+  padding: 1px 5px; border-radius: 4px; font-size: 0.9em;
+}
+pre {
+  font-family: var(--mono);
+  background: #2d2a26; color: #ece6da;
+  padding: 14px 16px; border-radius: var(--radius);
+  overflow-x: auto; line-height: 1.6; font-size: 0.9em;
+  border: 1px solid #3d3934; tab-size: 2;
+}
+pre code {
+  background: none; color: inherit; padding: 0; font-size: 1em; border-radius: 0;
+}
+
+/* ── Long display formulas: scroll inside their column, never overflow ── */
+mjx-container[display="true"] {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* ── TOC ── */
+div.toc {
+  background: var(--card-bg); padding: 14px 18px;
+  border: 1px solid var(--card-border); border-radius: var(--radius); margin-bottom: 22px;
+}
+div.toc ul { padding-left: 18px; }
+div.toc li { margin: 3px 0; font-size: 0.95em; }
+
+/* ── Priority tags ── */
+.tag-must   { background: #fee2e2; color: #991b1b; padding: 1px 6px; border-radius: 3px; font-size: 0.82em; font-weight: 600; }
+.tag-key    { background: #fef3c7; color: #92400e; padding: 1px 6px; border-radius: 3px; font-size: 0.82em; font-weight: 600; }
+.tag-freq   { background: #dbeafe; color: #1e40af; padding: 1px 6px; border-radius: 3px; font-size: 0.82em; font-weight: 600; }
+.tag-info   { background: #f0fdf4; color: #166534; padding: 1px 6px; border-radius: 3px; font-size: 0.82em; font-weight: 600; }
+
+/* ── Checkpoint self-test ── */
+.checkpoint {
+  background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius);
+  padding: 10px 16px; margin: 18px 0;
+  font-size: 0.95em;
+}
+.checkpoint::before {
+  content: '🧠 自测：';
+  font-weight: 700; color: #1e40af;
+}
+.checkpoint .cp-answer { margin-top: 10px; border-top: 1px dashed #bfdbfe; padding-top: 8px; }
+.checkpoint .cp-answer summary {
+  cursor: pointer; color: #1e40af; font-weight: 600; user-select: none;
+  list-style: none;
+}
+.checkpoint .cp-answer summary::before { content: '💡 '; }
+.checkpoint .cp-answer summary::-webkit-details-marker { display: none; }
+.checkpoint .cp-answer[open] summary { margin-bottom: 6px; }
+.checkpoint .cp-answer ol, .checkpoint .cp-answer p { font-weight: 400; color: var(--ink); }
+
+/* ── TL;DR summary ── */
+.tldr {
+  background: #fefce8; border-left: 3px solid #eab308;
+  padding: 8px 14px; margin: 10px 0;
+  font-weight: 600; font-size: 0.95em;
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  body { max-width: 100%; padding: 12px 10px 40px; font-size: 11pt; }
+  h1 { font-size: 1.3em; }
+  h2 { font-size: 1.12em; }
+  table { font-size: 0.85em; }
+  td, th { padding: 4px 6px; }
+  pre { font-size: 0.85em; padding: 6px; }
+}
+@media (max-width: 400px) {
+  body { padding: 8px 6px 32px; font-size: 10.5pt; }
+}
+
+/* === Interactive Test Styles === */
+
+/* ── Score box ── */
+#score-box {
+  display: none; background: var(--paper-dark); color: var(--ink);
+  padding: 16px 20px; border-radius: var(--radius); margin: 14px 0;
+  text-align: center; border: 1px solid var(--card-border);
+}
+#score-box .score-num { font-size: 2.2em; font-weight: 700; }
+#score-box .score-label { font-size: 0.85em; color: var(--ink-light); }
+
+/* ── Question card ── */
+.q-card {
+  background: var(--card-bg); border: 1px solid var(--card-border);
+  border-radius: var(--radius); padding: 12px 14px; margin: 10px 0;
+  transition: all 0.15s;
+}
+.q-card.correct { border-left: 3px solid var(--correct); background: #f7fdf4; }
+.q-card.wrong   { border-left: 3px solid var(--wrong); background: #fef9f9; }
+
+.q-num  { font-weight: 700; font-size: 0.98em; margin-bottom: 4px; }
+.q-text { margin-bottom: 8px; font-size: 0.98em; }
+
+/* ── Options (compact) ── */
+.option {
+  display: block; padding: 4px 10px; margin: 3px 0;
+  border: 1px solid var(--card-border); border-radius: 4px;
+  cursor: pointer; transition: all 0.12s; font-size: 0.93em;
+  background: #fefcf5;
+}
+.option:hover            { background: #f0ede0; }
+.option input            { margin-right: 6px; }
+.option.selected         { border-color: var(--accent); background: #eff6ff; }
+.option.correct-answer   { border-color: var(--correct); background: var(--correct-bg); }
+.option.wrong-answer     { border-color: var(--wrong); background: var(--wrong-bg); }
+
+/* ── Textareas (compact) ── */
+.q-textarea {
+  width: 100%; min-height: 56px; border: 1px solid var(--card-border);
+  border-radius: 4px; padding: 6px 10px; font-family: inherit;
+  font-size: 0.93em; background: #fefcf5; resize: vertical;
+}
+.q-textarea:focus { outline: none; border-color: var(--accent); }
+.q-code {
+  font-family: "Consolas", "Monaco", "Courier New", monospace;
+  font-size: 0.88em; line-height: 1.5; background: #1e1e2e; color: #e0e0e0;
+  tab-size: 4; white-space: pre;
+}
+.q-code:focus { border-color: var(--accent); }
+
+/* ── Partial-credit badge ── */
+.badge-partial { background: #fef3c7; color: #92400e; }
+.q-card.partial { border-color: #f59e0b; }
+
+/* ── Result after grading ── */
+.result {
+  display: none; margin-top: 8px; padding: 8px 12px;
+  background: #fefcf5; border: 1px solid var(--card-border);
+  border-radius: 4px; font-size: 0.9em; line-height: 1.6;
+}
+.result .badge {
+  display: inline-block; padding: 1px 9px; border-radius: 3px;
+  font-weight: 700; font-size: 0.82em; margin-right: 6px;
+}
+.badge-ok  { background: var(--correct-bg); color: #166534; }
+.badge-no  { background: var(--wrong-bg); color: #991b1b; }
+.badge-ref { background: #dbeafe; color: #1e40af; }
+
+.result .explanation { margin-top: 4px; color: var(--ink); }
+.result .pitfall { color: #b45309; margin-top: 3px; font-size: 0.9em; }
+
+/* ── Grading button ── */
+.grading-bar { text-align: center; margin: 20px 0; }
+.grading-bar button {
+  font-size: 1em; padding: 8px 32px; background: var(--accent);
+  color: #fff; border: none; border-radius: var(--radius);
+  cursor: pointer; font-weight: 600; letter-spacing: 0.3px;
+}
+.grading-bar button:hover     { background: var(--accent-hover); }
+.grading-bar button:disabled  { background: #bbb; cursor: not-allowed; }
+
+
+/* ── Notion-style slide cross-reference layout ── */
+/* Override base.css body max-width (860px); fill the viewport edge-to-edge,
+   capped only on ultra-wide screens for readability. */
+body { max-width: 2400px; width: 96vw; padding-left: 2vw; padding-right: 2vw; }
+.kn-layout { display: flex; gap: 36px; align-items: flex-start; width: 100%; margin: 0 auto; }
+.kn-main { flex: 1 1 auto; min-width: 0; overflow-x: clip; }
+.kn-main mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+.kn-rail { flex: 0 0 32%; max-width: 520px; min-width: 300px; position: sticky; top: 12px;
+  align-self: flex-start; max-height: calc(100vh - 30px); overflow-y: auto; padding-right: 4px; }
+.kn-rail-title { font-weight: 700; color: var(--ink-light); font-size: 0.9em; margin-bottom: 10px;
+  padding-bottom: 6px; border-bottom: 1px solid var(--divider); }
+.slide-card { border: 1px solid var(--card-border); border-radius: var(--radius);
+  background: var(--card-bg); padding: 8px; margin-bottom: 14px; }
+.slide-card-label { font-size: 0.78em; color: var(--ink-light); margin-bottom: 6px; }
+.slide-img { width: 100%; height: auto; border-radius: 4px; cursor: zoom-in; display: block;
+  border: 1px solid var(--divider); background: #fff; }
+.slide-text-only { font-size: 0.78em; line-height: 1.5; color: var(--ink-light);
+  padding: 8px 10px; background: #fff; border-radius: 4px; border: 1px solid var(--divider);
+  max-height: 200px; overflow-y: auto; }
+.slide-text { margin-top: 6px; font-size: 0.85em; }
+.slide-text summary { cursor: pointer; color: var(--accent); user-select: none; }
+.slide-text-body { margin-top: 6px; color: var(--ink-light); line-height: 1.6;
+  max-height: 220px; overflow-y: auto; padding: 6px 8px; background: #fff;
+  border-radius: 4px; border: 1px solid var(--divider); }
+/* heading-side page chips */
+.pg-chip { display: inline-block; font-size: 0.72em; font-weight: 600; color: var(--accent);
+  background: #eff4ff; border: 1px solid #cfe0ff; border-radius: 10px; padding: 0 7px;
+  margin-left: 6px; cursor: pointer; vertical-align: middle; }
+.pg-chip:hover { background: #dbe8ff; }
+.slide-card.flash { animation: slideflash 1.2s ease; }
+@keyframes slideflash { 0%,100%{box-shadow:none;} 30%{box-shadow:0 0 0 3px var(--accent);} }
+/* lightbox */
+#epa-lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none;
+  align-items: center; justify-content: center; z-index: 9999; cursor: zoom-out; }
+#epa-lightbox img { max-width: 94vw; max-height: 94vh; border-radius: 6px; }
+/* Tablet / narrow desktop: keep two columns but rebalance + tighten margins */
+@media (max-width: 1280px) {
+  body { width: 98vw; padding-left: 1vw; padding-right: 1vw; }
+  .kn-layout { gap: 24px; }
+  .kn-main { flex: 1 1 54%; }
+  .kn-rail { flex: 1 1 46%; }
+}
+/* Mobile: stack the rail below the notes */
+@media (max-width: 900px) {
+  body { width: 100%; padding-left: 12px; padding-right: 12px; }
+  /* align-items:stretch is critical — in a COLUMN flex, flex-start would size
+     children to max-content (overflowing the viewport). */
+  .kn-layout { flex-direction: column; align-items: stretch; gap: 16px; }
+  .kn-main { flex: none; width: 100%; }
+  .kn-rail { position: static; flex: none; max-width: 100%; width: 100%; min-width: 0; max-height: none; }
+}
+
+
+/* ── Combined page: top tab bar (清单 | 题目) ── */
+#epa-tabs { display: flex; gap: 0; justify-content: center; margin: 6px auto 22px;
+  max-width: 520px; border: 1px solid var(--divider); border-radius: 10px; overflow: hidden; }
+#epa-tabs .tab-btn { flex: 1; padding: 10px 18px; cursor: pointer; border: none;
+  background: var(--paper-dark); color: var(--ink-light); font-size: 1.02em; font-weight: 600;
+  font-family: inherit; transition: background .15s, color .15s; }
+#epa-tabs .tab-btn + .tab-btn { border-left: 1px solid var(--divider); }
+#epa-tabs .tab-btn.active { background: var(--accent); color: #fff; }
+#epa-tabs .tab-btn:not(.active):hover { background: #efe7d3; color: var(--ink); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+/* keep the test readable/centered even though the body is wide for the rail */
+#panel-test { max-width: 980px; margin: 0 auto; }
+@media print { #epa-tabs { display: none; } .tab-panel { display: block !important; } }
+
+
+
+/* Collapsible H3 sections */
+.kn-collapse-toggle { display: inline-block; cursor: pointer; font-size: 0.85em; margin-left: 8px;
+  color: var(--accent); user-select: none; vertical-align: middle; }
+.kn-collapse-toggle:hover { color: var(--accent-hover); }
+.kn-collapse-body { overflow: hidden; transition: max-height 0.3s ease; }
+.kn-collapse-body.collapsed { max-height: 0 !important; }
+.kn-collapse-global { display: inline-block; margin: 0 4px; padding: 2px 10px; border: 1px solid var(--divider);
+  border-radius: 12px; font-size: 0.78em; cursor: pointer; background: var(--card-bg); color: var(--ink-light); }
+.kn-collapse-global:hover { background: var(--divider); }
+/* Dark mode */
+body.dark { --paper: #1a1a2e; --ink: #e0e0e0; --ink-light: #aaa; --card-bg: #222244;
+  --card-border: #3a3a5c; --divider: #3a3a5c; --paper-dark: #16162a; --accent: #64b5f6;
+  --tag-bg: #3d3520; --tag-text: #f0c060; background: var(--paper); color: var(--ink); }
+body.dark .kp { color: #ffd700; background: #3d3520; }
+body.dark blockquote { background: #2a1a1a; border-left-color: #ff6b6b; }
+body.dark .checkpoint { background: #1a2a1a; border-color: #4caf50; }
+body.dark th { background: #222244; }
+body.dark .slide-card { background: #222244; border-color: #3a3a5c; }
+body.dark .slide-text-body { background: #1a1a2e; }
+body.dark .pg-chip { background: #1a3a5c; border-color: #2a5a8c; }
+body.dark .chapter-nav .nav-select { background: #222244; color: #e0e0e0; border-color: #3a3a5c; }
+body.dark #epa-tabs .tab-btn { background: #222244; color: #aaa; }
+body.dark #epa-tabs .tab-btn:not(.active):hover { background: #2a2a4a; }
+body.dark .toc { background: #222244; }
+body.dark .tldr { background: #3d3520; }
+#dark-toggle { position: fixed; top: 12px; right: 16px; z-index: 9999; border: 1px solid var(--divider);
+  border-radius: 50%; width: 36px; height: 36px; font-size: 1.1em; cursor: pointer;
+  background: var(--card-bg); color: var(--ink); display: flex; align-items: center; justify-content: center; }
+@media print { #dark-toggle { display: none; } }
+
+</style>
+</head>
+<body>
+
+<header id="exampass-header">
+  <div class="header-left"><span class="header-brand">ExamPass Assistant</span></div>
+  <div class="header-right"><span class="header-url">github.com/WUBING2023/ExamPass-Assistant</span></div>
+</header>
+<hr class="header-divider">
+
+<h1>第二讲 STM32与最小系统</h1><div id="epa-tabs" class="no-print"><button class="tab-btn active" data-tab="kn">📖 知识清单</button><button class="tab-btn" data-tab="test">📝 章节测试</button></div><div id="panel-kn" class="tab-panel active"><div class="kn-layout"><div class="kn-main"><h1></h1>
+<div class="toc">
+<h2>目录</h2>
+<ul>
+<li><a href="#s76107131">一、STM32 是什么——机器人身上的"小电脑" 必考</a></li>
+  <li><a href="#s13394470">▼STM32F103C8T6——我们要用的这颗</a></li>
+  <li><a href="#s11798551">▼型号那一串字母到底在说什么？</a></li>
+<li><a href="#s56792133">二、Keil 工程结构——代码住在哪？ 必考</a></li>
+  <li><a href="#s88050866">▼三层楼里都放了什么？</a></li>
+  <li><a href="#s11468115">▼新建一个 Keil 工程必须做的四件事（少一件都跑不起来）</a></li>
+<li><a href="#s67748011">三、单片机最小系统板——芯片活命需要什么？ 必考</a></li>
+  <li><a href="#s91306254">▼六大生存电路</a></li>
+  <li><a href="#s84219359">▼启动四步——通电那一瞬间发生了什么？</a></li>
+  <li><a href="#s49866154">▼🔬 配套实验</a></li>
+</ul>
+</div>
+<h2 id="s76107131">一、STM32 是什么——机器人身上的"小电脑" <span class="tag-must">必考</span></h2>
+
+<p><strong>想象一下：</strong>你的手机、平板、甚至智能手表，它们的大脑都是一颗 ARM 芯片。STM32 就是这个家族的成员——ARM 公司设计"大脑结构图"（内核），意法半导体（ST）把它加上内存、外设做成一颗完整的单片机芯片。</p>
+
+<div class="tldr"><span class="kp">STM32 = ST 公司基于 ARM Cortex-M 内核的 32 位单片机。在方舟机器人里，它是"下位机"——负责控制电机、读传感器、接收视觉指令、驱动 OLED 显示。</span></div>
+
+<h3 id="s13394470"><span class="kn-collapse-toggle" onclick="var b=this.parentElement.nextElementSibling;b.classList.toggle(\'collapsed\');this.textContent=b.classList.contains(\'collapsed\')?\'▶\':\'▼\'">▼</span>STM32F103C8T6——我们要用的这颗</h3><div class="kn-collapse-body">
+<table>
+  <tr><th>参数</th><th>值</th><th>打个比方</th></tr>
+  <tr><td>内核</td><td>ARM Cortex-M3</td><td>大脑型号</td></tr>
+  <tr><td>主频</td><td>72MHz</td><td>脑子转多快——每秒 7200 万次</td></tr>
+  <tr><td>RAM</td><td>20KB</td><td>草稿纸大小——临时记东西的地方</td></tr>
+  <tr><td>Flash</td><td>64KB</td><td>笔记本大小——存程序的地方</td></tr>
+  <tr><td>供电</td><td>2.0~3.6V（标准 3.3V）</td><td>只能吃 3.3V，不能喂 5V！</td></tr>
+</table>
+</div>
+<h3 id="s11798551"><span class="kn-collapse-toggle" onclick="var b=this.parentElement.nextElementSibling;b.classList.toggle(\'collapsed\');this.textContent=b.classList.contains(\'collapsed\')?\'▶\':\'▼\'">▼</span>型号那一串字母到底在说什么？</h3><div class="kn-collapse-body">
+<p>STM32F103C8T6——每个字母都有含义，看懂命名就知道芯片能力：</p>
+<table>
+  <tr><th>位</th><th>读法</th><th>含义</th></tr>
+  <tr><td>ST</td><td>ST</td><td>意法半导体（厂商名）</td></tr>
+  <tr><td>M</td><td>32</td><td>32 位 Cortex-M 内核</td></tr>
+  <tr><td>F</td><td>F</td><td>F = 高性能系列，L = 低功耗系列</td></tr>
+  <tr><td>1</td><td>103</td><td>F1 子系列 = 经典款（Cortex-M3）</td></tr>
+  <tr><td>C</td><td>C</td><td><strong>C = 48 个引脚</strong>（R=64，V=100）</td></tr>
+  <tr><td>8</td><td>8</td><td><strong>8 = 64KB Flash，不是 8KB！</strong></td></tr>
+  <tr><td>T</td><td>T</td><td>T = LQFP 封装（方形贴片）</td></tr>
+  <tr><td>6</td><td>6</td><td>6 = 工业温度 -40~85°C</td></tr>
+</table>
+
+<blockquote><strong>这是新手必踩的坑：</strong>看到 "8" 以为是 8KB Flash——实际上 8=64KB，B=128KB，C=256KB。这和 51 单片机命名完全不同！另外还有个小秘密：C8T6 的实际晶圆是 128KB，但 ST 官方只保证前 64KB 是好的——后面的 64KB 没经过出厂测试，正式项目别用。部分国产仿制芯片真的只有 64KB。</blockquote>
+
+<p><strong>另一个重要警告：</strong>STM32 是 3.3V 供电的。有些引脚标了 FT（5V 容忍），可以读 5V 信号但不能输出 5V——输出永远只有 3.3V。<strong>非 FT 引脚绝对不能接 5V，会烧芯片。</strong></p>
+
+<div class="checkpoint">STM32F103C8T6 的 "C" 和 "8" 分别代表什么？Flash 容量是 8KB 吗？</div>
+<details class="cp-answer"><summary>点我看答案</summary>C=48 引脚，8=64KB Flash（不是 8KB！）。8 ≠ 8KB。</details>
+</div>
+<h2 id="s56792133">二、Keil 工程结构——代码住在哪？ <span class="tag-must">必考</span></h2>
+
+<p><strong>想象一下：</strong>你搬家进一栋楼——有人在大堂接待（启动文件），物业负责水电维修（库函数），你的房间是你自己住的（用户代码）。Keil 工程就是这栋三层楼。</p>
+
+<div class="tldr"><span class="kp">Keil 工程三层架构：Startup（启动引导）→ Library（外设库函数）→ User（你写的代码）。上电后：复位→启动文件→SystemInit→main→while(1) 死循环。</span></div>
+
+<h3 id="s88050866"><span class="kn-collapse-toggle" onclick="var b=this.parentElement.nextElementSibling;b.classList.toggle(\'collapsed\');this.textContent=b.classList.contains(\'collapsed\')?\'▶\':\'▼\'">▼</span>三层楼里都放了什么？</h3><div class="kn-collapse-body">
+<table>
+  <tr><th>层</th><th>核心文件</th><th>干什么的</th></tr>
+  <tr><td>Startup</td><td>startup_xx.s, system_xx.c/h</td><td>上电后第一段跑的代码：初始化时钟→调用你的 main()</td></tr>
+  <tr><td>Library</td><td>stm32f10x_gpio.c, stm32f10x_tim.c...</td><td>外设驱动库——你不用自己写寄存器操作</td></tr>
+  <tr><td>User</td><td>main.c, stm32f10x_it.c, conf.h</td><td>你的主程序 + 中断服务函数 + 库配置文件</td></tr>
+</table>
+</div>
+<h3 id="s11468115"><span class="kn-collapse-toggle" onclick="var b=this.parentElement.nextElementSibling;b.classList.toggle(\'collapsed\');this.textContent=b.classList.contains(\'collapsed\')?\'▶\':\'▼\'">▼</span>新建一个 Keil 工程必须做的四件事（少一件都跑不起来）</h3><div class="kn-collapse-body">
+<ol>
+  <li><strong>Include Paths</strong>——告诉编译器头文件在哪。漏了→"file not found"。</li>
+  <li><strong>Define 里加 USE_STDPERIPH_DRIVER</strong>——这是库函数的"总开关"。漏了→所有外设函数报"undefined"。</li>
+  <li><strong>Debug 选 ST-Link</strong>——告诉 IDE 用什么调试器下载程序。</li>
+  <li><strong>Flash Download 勾 Reset and Run</strong>——下载完自动运行。没勾→下载后要手动按复位键。</li>
+</ol>
+
+<blockquote>新手排错指南：程序下载不进去？先检查这四件事，别急着怀疑芯片坏了。99% 的情况是四个配置里漏了某一个。</blockquote>
+</div>
+<h2 id="s67748011">三、单片机最小系统板——芯片活命需要什么？ <span class="tag-must">必考</span><span class="pg-chip" data-page="slide_4">页4</span><span class="pg-chip" data-page="slide_19">页19</span></h2>
+
+<p><strong>想象一下：</strong>人活着需要心跳（时钟）、呼吸（电源）、睡醒（复位）。单片机也一样——不是通电就能跑，它需要一个"生存环境"。</p>
+
+<div class="tldr"><span class="kp">最小系统板 = 让单片机开机运行所需的最少电路。六个部分缺一不可。上电四步：通电→起振→复位→运行。</span></div>
+
+<h3 id="s91306254"><span class="kn-collapse-toggle" onclick="var b=this.parentElement.nextElementSibling;b.classList.toggle(\'collapsed\');this.textContent=b.classList.contains(\'collapsed\')?\'▶\':\'▼\'">▼</span>六大生存电路</h3><div class="kn-collapse-body">
+<table>
+  <tr><th>电路</th><th>干什么的</th><th>长什么样</th></tr>
+  <tr><td>电源</td><td>给芯片供电 3.3V</td><td>一个稳压芯片（LDO 或 BUCK）</td></tr>
+  <tr><td>时钟</td><td>提供"心跳"节拍</td><td>两个晶振：8MHz（主频）+ 32.768KHz（RTC）</td></tr>
+  <tr><td>复位</td><td>上电时让芯片从头开始</td><td>NRST 脚接一个电阻到 3.3V + 一个电容到地</td></tr>
+  <tr><td>下载接口</td><td>把程序烧进 Flash</td><td>SWD 两根线：SWCLK + SWDIO（SWD = 串行线调试，Serial Wire Debug，比 JTAG 省线）</td></tr>
+  <tr><td>启动配置</td><td>告诉芯片从哪里启动</td><td>BOOT0/BOOT1 跳线帽（BOOT0=0 从 Flash 启动，=1 从系统存储器启动）</td></tr>
+  <tr><td>I/O 引出</td><td>把所有 GPIO 脚引出来</td><td>排针</td></tr>
+</table>
+</div>
+<h3 id="s84219359"><span class="kn-collapse-toggle" onclick="var b=this.parentElement.nextElementSibling;b.classList.toggle(\'collapsed\');this.textContent=b.classList.contains(\'collapsed\')?\'▶\':\'▼\'">▼</span>启动四步——通电那一瞬间发生了什么？</h3><div class="kn-collapse-body">
+<ol>
+  <li><strong>通电：</strong>电源建立 3.3V，芯片获得能量</li>
+  <li><strong>起振：</strong>晶振开始振荡，时钟信号有了——芯片有了"心跳"</li>
+  <li><strong>复位：</strong>NRST 被拉低再拉高，所有寄存器回到默认值——从已知状态出发</li>
+  <li><strong>运行：</strong>CPU 从 Flash 地址 0x08000000 开始读指令执行→SystemInit→main→你的程序</li>
+</ol>
+
+<blockquote><strong>F103 的一个特别限制：</strong>GPIO 配置为输出模式时，不能同时使能内部上拉/下拉电阻（F4/H7 就可以）。这意味着 F103 的按键输入不要配成输出模式——你想用内部上拉，必须用输入模式。另外，高速信号（SPI）输出要选 High Speed，低速信号（LED）选 Low Speed 即可——省功耗还降干扰。</blockquote>
+
+<div class="checkpoint">最小系统板的六个电路模块分别是什么？单片机上电后的启动四步是什么顺序？</div>
+<details class="cp-answer"><summary>点我看答案</summary>六模块：电源、时钟、复位、下载调试接口、启动配置、I/O 引出。启动四步：通电→起振→复位→运行。</details>
+
+<div class="epa-no-print" style="margin-top:32px;padding:16px;background:#f0fdf4;border:2px solid #22c55e;border-radius:8px;"></div>
+<h3 id="s49866154"><span class="kn-collapse-toggle" onclick="var b=this.parentElement.nextElementSibling;b.classList.toggle(\'collapsed\');this.textContent=b.classList.contains(\'collapsed\')?\'▶\':\'▼\'">▼</span>🔬 配套实验</h3><div class="kn-collapse-body">
+<p style="font-size:0.9em;color:#555;">学完本讲后，做以下实验巩固：</p>
+<ul style="line-height:2;">
+<li><strong>实验04 GPIO点灯</strong> — GPIO推挽输出控制LED闪烁</li>
+<li><strong>实验05 按键输入与消抖</strong> — 上拉输入+软件消抖读按键</li>
+</ul>
+<p style="font-size:0.82em;color:#888;">详细实验步骤见知识库「07_最小实验」目录。</p>
+</div></div></div><aside class="kn-rail"><div class="kn-rail-title">📑 原始幻灯片对照</div><div class="slide-card" id="slide-p1" data-page="1"><div class="slide-card-label">第1页</div><div class="slide-text-only">主讲人：刘成<br>2026.05.06<br>第三讲 单片机最小系统板</div></div>
+<div class="slide-card" id="slide-p2" data-page="2"><div class="slide-card-label">第2页</div><div class="slide-text-only">/CONTENT<br>目 录</div></div>
+<div class="slide-card" id="slide-p4" data-page="4"><div class="slide-card-label">第4页</div><div class="slide-text-only">最小系统板的通俗定义<br>让单片机能正常开机、运行程序的最基础、最简硬件电路，少一个零件都无法工作</div></div>
+<div class="slide-card" id="slide-p5" data-page="5"><div class="slide-card-label">第5页</div><div class="slide-text-only">常见的单片机类型<br>51单片机最小系统板<br>STM32最小系统板</div></div>
+<div class="slide-card" id="slide-p6" data-page="6"><div class="slide-card-label">第6页</div><div class="slide-text-only">对比图<br>复杂开发板<br>最小系统板</div></div>
+<div class="slide-card" id="slide-p8" data-page="8"><div class="slide-card-label">第8页</div><div class="slide-text-only">什么是单片机<br>微型计算机，集成CPU、存储器、I/O口的“迷你电脑”</div></div>
+<div class="slide-card" id="slide-p9" data-page="9"><div class="slide-card-label">第9页</div><div class="slide-text-only">常见单片机型号<br>格式：STC89C52RC<br>STC/AT：厂商（STC宏晶/Atmel爱特梅尔）<br>8：8位单片机<br>9：内置Flash（0=无ROM，7=EPROM）<br>C：CMOS工艺；S：支持ISP在线编程<br>52：程序存储容量（51=4KB，52=8KB）<br>RC：基础款；LE：低电压；AD：带ADC</div></div>
+<div class="slide-card" id="slide-p10" data-page="10"><div class="slide-card-label">第10页</div><div class="slide-text-only">单片机各引脚作用<br>电源：VSS、VDD、VDDA、VSSA、VBAT<br>时钟：OSC_IN\OSC_OUT、OSC32_IN\OSC32_OUT<br>复位:NRST<br>I/O口基础功能:输入，输出，复用<br>常见复用：USART、I2C、SPI、ADC、TIM（PWM）</div></div>
+<div class="slide-card" id="slide-p12" data-page="12"><div class="slide-card-label">第12页</div><div class="slide-text-only">电源电路</div></div>
+<div class="slide-card" id="slide-p13" data-page="13"><div class="slide-card-label">第13页</div><div class="slide-text-only">时钟电路</div></div>
+<div class="slide-card" id="slide-p14" data-page="14"><div class="slide-card-label">第14页</div><div class="slide-text-only">复位电路</div></div>
+<div class="slide-card" id="slide-p15" data-page="15"><div class="slide-card-label">第15页</div><div class="slide-text-only">下载/调试接口</div></div>
+<div class="slide-card" id="slide-p16" data-page="16"><div class="slide-card-label">第16页</div><div class="slide-text-only">启动配置电路</div></div>
+<div class="slide-card" id="slide-p17" data-page="17"><div class="slide-card-label">第17页</div><div class="slide-text-only">I/O接口</div></div>
+<div class="slide-card" id="slide-p19" data-page="19"><div class="slide-card-label">第19页</div><div class="slide-text-only">总结梳理<br>1. 通电：电源电路供电，单片机获得能量<br>2. 起振：时钟电路产生节拍，单片机开始“计时”<br>3. 复位：完成初始化，准备运行程序<br>4. 运行：从存储器读取程序，通过I/O口执行操作</div></div></aside></div></div><div id="panel-test" class="tab-panel"><h2 style="text-align:center">章节测试</h2>
+<p style="text-align:center;color:var(--ink-light);font-size:0.95em">共 11 题</p>
+
+<div id="score-box"><div class="score-num" id="score-num">0</div><div class="score-label">总分</div></div>
+<div id="questions-container"></div>
+<div class="grading-bar no-print"><button onclick="gradeAll()" id="grade-btn">提交批改</button></div></div>
+
+<script>
+window.__epaLightbox = function(src){
+  var lb = document.getElementById('epa-lightbox');
+  if(!lb){ lb = document.createElement('div'); lb.id='epa-lightbox';
+    lb.innerHTML='<img>'; document.body.appendChild(lb);
+    lb.addEventListener('click', function(){ lb.style.display='none'; }); }
+  lb.querySelector('img').src = src; lb.style.display='flex';
+};
+document.addEventListener('click', function(e){
+  var chip = e.target.closest('.pg-chip'); if(!chip) return;
+  var pg = chip.getAttribute('data-page');
+  var card = document.getElementById('slide-p'+pg);
+  if(card){ card.scrollIntoView({behavior:'smooth', block:'center'});
+    card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); }
+});
+// Shrink any display formula too wide for its column so it stays fully visible.
+window.__epaFitFormulas = function __epaFitFormulas(){
+  var list = document.querySelectorAll('.kn-main mjx-container[display="true"]');
+  for(var i=0;i<list.length;i++){
+    var m = list[i], parent = m.parentElement; if(!parent) continue;
+    m.style.fontSize=''; // reset to measure natural width
+    var avail = parent.clientWidth, w = m.scrollWidth;
+    if(avail>0 && w>avail){ m.style.fontSize=(avail/w*0.97*100).toFixed(1)+'%'; }
+  }
+}
+function __epaScheduleFit(){
+  if(window.MathJax && MathJax.startup && MathJax.startup.promise){
+    MathJax.startup.promise.then(__epaFitFormulas);
+  } else { setTimeout(__epaFitFormulas, 900); }
+}
+if(document.readyState!=='loading'){ __epaScheduleFit(); }
+else { document.addEventListener('DOMContentLoaded', __epaScheduleFit); }
+var __epaFitT=null;
+window.addEventListener('resize', function(){ clearTimeout(__epaFitT); __epaFitT=setTimeout(__epaFitFormulas,200); });
+</script>
+<script>
+var Q = [{"kc_id": "kc2.1", "cognitive_level": "remember", "difficulty": "basic", "type": "choice", "points": 4, "question": "STM32F103C8T6 的主频和供电电压是？", "options": ["48MHz、5V", "72MHz、3.3V", "100MHz、3.3V", "72MHz、5V"], "answer": 1, "explanation": "F103 主频 72MHz，供电 2.0~3.6V（标准 3.3V）。5V 供电会损坏芯片。", "pitfall": "STM32 是 3.3V 供电，不能直接接 5V。"}, {"kc_id": "kc2.2", "cognitive_level": "understand", "difficulty": "basic", "type": "choice", "points": 4, "question": "Keil 工程中 startup_xx.s 文件的作用是？", "options": ["定义 main 函数", "复位后调用 SystemInit 再调用 main", "包含外设库函数", "配置中断优先级"], "answer": 1, "explanation": "startup.s：上电/复位→Reset_Handler→SystemInit()→main()。同时定义中断向量表。", "pitfall": "startup 不定义 main，只声明和调用 main。"}, {"kc_id": "kc2.2", "cognitive_level": "remember", "difficulty": "basic", "type": "choice", "points": 4, "question": "Keil 新建 STM32 工程时，必须在 Define 里添加的宏是？", "options": ["USE_STDPERIPH_DRIVER", "STM32F10X_HD", "DEBUG", "USE_FULL_ASSERT"], "answer": 0, "explanation": "USE_STDPERIPH_DRIVER 是标准外设库的条件编译开关。未定义时 conf.h 不会包含任何外设头文件。", "pitfall": "STM32F10X_MD 也要定义，但最关键的是 USE_STDPERIPH_DRIVER。"}, {"kc_id": "kc2.3", "cognitive_level": "understand", "difficulty": "medium", "type": "choice", "points": 4, "question": "单片机最小系统板的启动四步顺序是？", "options": ["起振→通电→复位→运行", "通电→复位→起振→运行", "复位→通电→起振→运行", "通电→起振→复位→运行"], "answer": 3, "explanation": "通电（获得能量）→起振（时钟节拍）→复位（寄存器初始化）→运行（读 Flash 执行）。", "pitfall": "复位在起振之后——复位电路需要时钟信号来同步。"}, {"kc_id": "kc2.3", "cognitive_level": "understand", "difficulty": "medium", "type": "choice", "points": 4, "question": "STM32 的 SWD 下载调试接口需要几根线？", "options": ["1 根", "4 根", "2 根（SWCLK+SWDIO）", "5 根"], "answer": 2, "explanation": "SWD 仅需 SWCLK（时钟）和 SWDIO（数据）两根线。JTAG 需 4~5 根。", "pitfall": "不要和 JTAG 混淆——SWD 只需 2 线。"}, {"kc_id": "kc2.3", "cognitive_level": "understand", "difficulty": "medium", "type": "choice", "points": 4, "question": "STM32 最小系统板的六个电路模块不包括以下哪项？", "options": ["WiFi 模块", "时钟电路", "电源电路", "启动配置电路"], "answer": 0, "explanation": "最小系统仅含：电源、时钟、复位、下载调试接口、启动配置、I/O 接口六个电路。", "pitfall": "最小系统只包含单片机运行所必需的电路。"}, {"kc_id": "kc2.1", "cognitive_level": "remember", "difficulty": "basic", "type": "fill", "points": 3, "question": "STM32F103C8T6 中的「8」表示 Flash 容量为____KB。", "options": [], "answer": "64", "explanation": "Flash 容量编码：8=64KB、B=128KB。不要和 51 单片机混淆（52=8KB）。", "pitfall": "8≠8KB，8=64KB。这是最常考的易错点。"}, {"kc_id": "kc2.2", "cognitive_level": "remember", "difficulty": "basic", "type": "fill", "points": 3, "question": "Keil 工程三层架构中，用户代码放在____层，外设库函数放在____层。", "options": [], "answer": [["User", "用户"], ["Library", "库"]], "explanation": "User 层：main.c + it.c + conf.h。Library 层：外设库函数。", "pitfall": "三层：Startup（启动）→Library（库）→User（用户）。"}, {"kc_id": "kc2.3", "cognitive_level": "remember", "difficulty": "basic", "type": "fill", "points": 3, "question": "STM32 的 HSE 通常使用____MHz 晶振，LSE 使用____KHz 晶振用于 RTC。", "options": [], "answer": [["8"], ["32.768"]], "explanation": "HSE=8MHz（经 PLL 到 72MHz）。LSE=32.768KHz=2¹⁵Hz，15 级二分频得 1Hz。", "pitfall": "LSE=32.768KHz 的来源是 2¹⁵=32768。"}, {"kc_id": "kc2.2", "cognitive_level": "apply", "difficulty": "medium", "type": "short", "points": 6, "question": "请列出 STM32 新建 Keil 工程必须完成的四个关键配置步骤，并说明每步遗漏的后果。", "answer": -1, "explanation": "1.Include Paths→漏了编译报错。2.Define USE_STDPERIPH_DRIVER→漏了库函数未定义。3.Debug 选 ST-Link→漏了无法下载。4.Flash Download 勾 Reset and Run→漏了需手动复位。", "pitfall": "四个配置缺任何一个都会导致工程跑不起来。"}, {"kc_id": "kc2.1", "cognitive_level": "analyze", "difficulty": "hard", "type": "comprehensive", "points": 10, "question": "请画出 STM32 最小系统板的完整框图，标注六个电路模块、关键参数（电压/频率），并说明各模块的作用。", "answer": -1, "explanation": "框图：电源→3.3V 稳压→VDD/VDDA/VDDA；HSE 8MHz→OSC_IN/OUT；LSE 32.768KHz→OSC32；NRST 上拉+按键；SWCLK/SWDIO 排针；BOOT0/BOOT1 跳线；GPIO 排针。评分：六模块 3 分，电源 2 分，时钟参数 2 分，SWD+BOOT 2 分，整体 1 分。", "pitfall": "VDDA 和 VSSA 也要供电，即使不用 ADC。"}];
+var LABELS = {"page_title": "章节测试", "section": {"choice": "一、选择题", "multi": "二、多选题", "tf": "三、判断题", "fill": "四、填空题", "short": "五、简答题", "calc": "六、计算题", "code": "七、代码题", "essay": "八、问答题", "comprehensive": "九、综合题"}, "section_order": ["choice", "multi", "tf", "fill", "short", "calc", "code", "essay", "comprehensive"], "points_suffix": "分", "true_label": "正确", "false_label": "错误", "placeholder": "在此作答...", "code_placeholder": "在此编写代码...", "pitfall_prefix": "易错提醒：", "correct_label": "正确", "wrong_label": "错误", "partial_label": "部分正确", "answer_prefix": "正确答案：", "reference_label": "参考答案", "graded_label": "已批改", "grade_button": "提交批改", "score_label": "总分", "duration_prefix": "满分 100 分 | 建议 ", "duration_suffix": " 分钟 | 选择答案后点击提交批改"};
+
+function tfAnswerIndex(ans) {
+  if (typeof ans === 'boolean') return ans ? 0 : 1;
+  if (typeof ans === 'number') return ans === 0 ? 0 : 1;
+  var s = ('' + ans).trim().toLowerCase();
+  var truthy = ['0', 't', 'true', 'vrai', 'vero', 'san', 'pravda'];
+  var falsy = ['1', 'f', 'false', 'faux', 'falso', 'nepravda'];
+  if (truthy.indexOf(s) !== -1) return 0;
+  if (falsy.indexOf(s) !== -1) return 1;
+  return ans ? 0 : 1;
+}
+
+function choiceAnswerIndex(ans, options) {
+  if (typeof ans === 'number') return ans;
+  var s = ('' + ans).trim();
+  if (/^[A-Za-z]$/.test(s)) return s.toUpperCase().charCodeAt(0) - 65;
+  if (/^\d+$/.test(s)) return parseInt(s, 10);
+  if (options) {
+    for (var i = 0; i < options.length; i++) {
+      if (('' + options[i]).trim() === s) return i;
+    }
+  }
+  return -1;
+}
+
+function fillBlankCount(text) {
+  return (text.match(/(_{2,})/g) || []).length;
+}
+
+function fillBlankAnswers(answer, count) {
+  if (Array.isArray(answer)) return answer;
+  if (count <= 1) return [answer];
+  var arr = [];
+  for (var i = 0; i < count; i++) arr.push(answer);
+  return arr;
+}
+
+function roundScore(score) {
+  var r = Math.round(score * 10) / 10;
+  return r === Math.floor(r) ? Math.floor(r) : r.toFixed(1);
+}
+
+function build() {
+  var container = document.getElementById('questions-container');
+  if (!container) { console.error('questions-container not found'); return; }
+
+  var order = LABELS.section_order || [];
+  Q.forEach(function(q, i) { q._i = i; });
+  Q.sort(function(a, b) {
+    var oa = order.indexOf(a.type);
+    if (oa === -1) oa = 99;
+    var ob = order.indexOf(b.type);
+    if (ob === -1) ob = 99;
+    return oa - ob || a._i - b._i;
+  });
+
+  var h = '';
+  var sec = '';
+  var titles = LABELS.section;
+
+  for (var i = 0; i < Q.length; i++) {
+    var q = Q[i];
+    if (q.type !== sec) {
+      sec = q.type;
+      if (titles[q.type]) h += '<h3>' + titles[q.type] + '</h3>';
+    }
+
+    var qid = 'q' + i;
+    h += '<div class="q-card" id="card-' + qid + '">';
+    h += '<div class="q-num">' + (i + 1) + '. (' + q.points + ' ' + (LABELS.points_suffix || '分') + ')</div>';
+
+    if (q.type === 'fill') {
+      h += '<div class="q-text">' + renderFill(q, qid) + '</div>';
+    } else {
+      h += '<div class="q-text">' + (q.question || q.stem || '') + '</div>';
+    }
+
+    if (q.type === 'choice') {
+      var opts = q.options || [];
+      for (var j = 0; j < opts.length; j++) {
+        h += '<label class="option" id="opt-' + qid + '-' + j + '" onclick="sel(\'' + qid + '\',' + j + ')">';
+        h += '<input type="radio" name="' + qid + '" value="' + j + '">' + String.fromCharCode(65 + j) + '. ' + opts[j] + '</label>';
+      }
+    } else if (q.type === 'multi') {
+      var mopts = q.options || [];
+      for (var k = 0; k < mopts.length; k++) {
+        h += '<label class="option" id="opt-' + qid + '-' + k + '" onclick="toggle(\'' + qid + '\',' + k + ')">';
+        h += '<input type="checkbox" name="' + qid + '" value="' + k + '">' + String.fromCharCode(65 + k) + '. ' + mopts[k] + '</label>';
+      }
+    } else if (q.type === 'tf') {
+      h += '<label class="option" id="opt-' + qid + '-0" onclick="sel(\'' + qid + '\',0)">';
+      h += '<input type="radio" name="' + qid + '" value="0">' + (LABELS.true_label || '正确') + '</label>';
+      h += '<label class="option" id="opt-' + qid + '-1" onclick="sel(\'' + qid + '\',1)">';
+      h += '<input type="radio" name="' + qid + '" value="1">' + (LABELS.false_label || '错误') + '</label>';
+    } else {
+      h += '<textarea class="q-textarea" id="text-' + qid + '" placeholder="' + (LABELS.placeholder || '请输入答案') + '" rows="3"></textarea>';
+    }
+
+    h += '<div class="result" id="result-' + qid + '">';
+    h += '<span class="badge" id="badge-' + qid + '"></span><span id="correct-' + qid + '"></span>';
+    h += '<div class="explanation">' + (q.explanation || '') + '</div>';
+    if (q.pitfall) {
+      h += '<div class="pitfall">' + (LABELS.pitfall_prefix || '⚠ ') + q.pitfall + '</div>';
+    }
+    h += '</div></div>';
+  }
+
+  container.innerHTML = h;
+
+  if (window.MathJax && MathJax.typesetPromise) {
+    MathJax.typesetPromise([container]).catch(function(err) { console.error(err); });
+  }
+}
+
+function renderFill(q, qid) {
+  var nBlanks = fillBlankCount(q.question || q.stem || '');
+  var k = 0;
+  var html = ('' + (q.question || q.stem)).replace(/(_{2,})/g, function() {
+    var inp = '<input type="text" class="fill-input" id="fill-' + qid + '-' + k + '" autocomplete="off" spellcheck="false">';
+    k++;
+    return inp;
+  });
+  if (k === 0) {
+    var n = fillBlankAnswers(q.answer, 1).length;
+    var ans = q.answer;
+    if (Array.isArray(ans)) n = Array.isArray(ans[0]) ? ans.length : (ans.length || 1);
+    if (n < 1) n = 1;
+    html += '<div class="fill-row">';
+    for (var b = 0; b < n; b++) {
+      if (n > 1) html += '<span class="fill-tag">' + (b + 1) + '.</span>';
+      html += '<input type="text" class="fill-input" id="fill-' + qid + '-' + b + '" autocomplete="off" spellcheck="false">';
+    }
+    html += '</div>';
+  }
+  return html;
+}
+
+document.addEventListener('DOMContentLoaded', build);
+if (document.readyState === 'interactive' || document.readyState === 'complete') { build(); }
+
+function sel(qid, idx) {
+  var prefix = 'opt-' + qid + '-';
+  var all = document.querySelectorAll('[id^="' + prefix + '"]');
+  for (var i = 0; i < all.length; i++) all[i].classList.remove('selected');
+  var target = document.getElementById('opt-' + qid + '-' + idx);
+  if (target) target.classList.add('selected');
+  var radio = document.querySelector('input[name="' + qid + '"][value="' + idx + '"]');
+  if (radio) radio.checked = true;
+}
+
+function toggle(qid, idx) {
+  var box = document.querySelector('input[name="' + qid + '"][value="' + idx + '"]');
+  var label = document.getElementById('opt-' + qid + '-' + idx);
+  if (!box) return;
+  box.checked = !box.checked;
+  if (label) label.classList.toggle('selected', box.checked);
+}
+
+function gradeAll() {
+  var score = 0;
+  for (var i = 0; i < Q.length; i++) {
+    var q = Q[i], qid = 'q' + i;
+    var card = document.getElementById('card-' + qid);
+    var result = document.getElementById('result-' + qid);
+    var badge = document.getElementById('badge-' + qid);
+    var correctEl = document.getElementById('correct-' + qid);
+    if (!card || !result) continue;
+    result.style.display = 'block';
+    if (q.type === 'choice' || q.type === 'tf') { score += gradeSingle(q, qid, card, badge, correctEl); }
+    else if (q.type === 'multi') { score += gradeMulti(q, qid, card, badge, correctEl); }
+    else if (q.type === 'fill') { score += gradeFill(q, qid, card, badge, correctEl); }
+    else { card.classList.add('correct'); badge.className = 'badge badge-ref'; badge.textContent = (LABELS.reference_label || '参考'); }
+  }
+  var sb = document.getElementById('score-box');
+  if (sb) { sb.style.display = 'block'; document.getElementById('score-num').textContent = roundScore(score); sb.scrollIntoView({behavior:'smooth'}); }
+  var opts = document.querySelectorAll('.option');
+  for (var a = 0; a < opts.length; a++) opts[a].style.pointerEvents = 'none';
+  var tas = document.querySelectorAll('.q-textarea');
+  for (var b = 0; b < tas.length; b++) tas[b].readOnly = true;
+}
+
+function gradeSingle(q, qid, card, badge, correctEl) {
+  var radio = document.querySelector('input[name="' + qid + '"]:checked');
+  var ansIdx = q.type === 'tf' ? tfAnswerIndex(q.answer) : choiceAnswerIndex(q.answer, q.options);
+  if (ansIdx < 0) { card.classList.add('correct'); badge.className = 'badge badge-ref'; badge.textContent = '参考'; return 0; }
+  if (radio && parseInt(radio.value) === ansIdx) {
+    card.classList.add('correct'); badge.className = 'badge badge-ok'; badge.textContent = (LABELS.correct_label || '正确'); return q.points || 0;
+  }
+  card.classList.add('wrong'); badge.className = 'badge badge-no'; badge.textContent = (LABELS.wrong_label || '错误');
+  correctEl.textContent = ' ' + (LABELS.correct_answer_label || '正确答案') + ': ' + String.fromCharCode(65 + ansIdx);
+  return 0;
+}
+
+function gradeMulti(q, qid, card, badge, correctEl) {
+  var boxes = document.querySelectorAll('input[name="' + qid + '"]');
+  var ansIdxs = q.answer;
+  if (!Array.isArray(ansIdxs)) { try { ansIdxs = JSON.parse(ansIdxs); } catch(e) { ansIdxs = [ansIdxs]; } }
+  var hit = 0, total = ansIdxs.length;
+  for (var k = 0; k < boxes.length; k++) {
+    var checked = boxes[k].checked;
+    var isAns = ansIdxs.indexOf(k) !== -1;
+    if (checked === isAns) hit++;
+  }
+  var earned = (hit === boxes.length) ? (q.points || 0) : Math.round((q.points || 0) * hit / boxes.length);
+  if (hit === boxes.length) { card.classList.add('correct'); badge.className = 'badge badge-ok'; badge.textContent = (LABELS.correct_label || '正确'); }
+  else if (hit > 0) { card.classList.add('partial'); badge.className = 'badge badge-partial'; badge.textContent = (LABELS.partial_label || '部分正确'); }
+  else { card.classList.add('wrong'); badge.className = 'badge badge-no'; badge.textContent = (LABELS.wrong_label || '错误'); }
+  return earned;
+}
+
+function gradeFill(q, qid, card, badge, correctEl) {
+  var nBlanks = fillBlankCount(q.question || q.stem || '');
+  var answers = fillBlankAnswers(q.answer, Math.max(nBlanks, 1));
+  var hit = 0;
+  if (nBlanks > 0) {
+    for (var b = 0; b < nBlanks; b++) {
+      var inp = document.getElementById('fill-' + qid + '-' + b);
+      if (!inp) continue;
+      var expect = answers[b] || answers[answers.length - 1] || '';
+      var expList = Array.isArray(expect) ? expect : [expect];
+      var val = inp.value.trim().replace(/\s+/g, '');
+      if (expList.some(function(e) { return ('' + e).replace(/\s+/g, '') === val; })) hit++;
+    }
+    var n = nBlanks;
+    if (hit === n) { card.classList.add('correct'); badge.className = 'badge badge-ok'; badge.textContent = (LABELS.correct_label || '正确'); }
+    else if (hit > 0) { card.classList.add('partial'); badge.className = 'badge badge-partial'; badge.textContent = (LABELS.partial_label || '部分正确'); }
+    else { card.classList.add('wrong'); badge.className = 'badge badge-no'; badge.textContent = (LABELS.wrong_label || '错误'); }
+    return Math.round((q.points || 0) * hit / n * 10) / 10;
+  }
+  return 0;
+}
+
+// ─── Timer ──────────────────────────────────────────────────────────
+window.__epaStartTime = Date.now();
+function __epaElapsed(){ var s=Math.floor((Date.now()-window.__epaStartTime)/1000),m=Math.floor(s/60); return (m>0?m+'分':'')+(s%60)+'秒'; }
+(function(){ var d=document.createElement('div'); d.id='epa-timer'; d.style.cssText='text-align:center;color:var(--ink-light);font-size:0.85em;margin:4px 0 12px'; d.textContent='用时: '+__epaElapsed(); setInterval(function(){ d.textContent='用时: '+__epaElapsed(); },30000); var t=document.getElementById('epa-tabs'); if(t)t.insertAdjacentElement('afterend',d); })();
+
+// ─── Wrong-book ─────────────────────────────────────────────────────
+window.__epaSaveWrong = function(){
+  var ids=[]; for(var i=0;i<Q.length;i++){ var c=document.getElementById('card-q'+i); if(c&&(c.classList.contains('wrong')||c.classList.contains('partial'))) ids.push(Q[i].id||i); }
+  try{ var k='epa-wrong-'+document.title, ex=JSON.parse(localStorage.getItem(k)||'[]'); ids.forEach(function(id){if(ex.indexOf(id)===-1)ex.push(id);}); localStorage.setItem(k,JSON.stringify(ex)); alert('已保存 '+ids.length+' 道错题'); }catch(e){alert('保存失败');}
+};
+
+// ─── Score detail ────────────────────────────────────────────────────
+window.__epaDetail = function(){
+  var h='<div style=\"max-width:700px;margin:20px auto\"><h3>成绩单</h3><table style=\"width:100%;font-size:0.9em\"><tr><th>#</th><th>知识点</th><th>题型</th><th>得分</th><th>状态</th></tr>';
+  for(var i=0;i<Q.length;i++){ var q=Q[i],c=document.getElementById('card-q'+i),st='未批改'; if(c&&c.classList.contains('correct'))st='OK'; else if(c&&c.classList.contains('wrong'))st='X'; else if(c&&c.classList.contains('partial'))st='~'; h+='<tr><td>'+(i+1)+'</td><td>'+(q.kc_id||'-')+'</td><td>'+q.type+'</td><td>'+(st==='OK'?q.points:st==='~'?Math.floor(q.points/2):st==='X'?0:'-')+'/'+q.points+'</td><td>'+st+'</td></tr>'; }
+  h+='</table></div>'; var o=document.getElementById('epa-detail'); if(o)o.remove(); var d=document.createElement('div'); d.id='epa-detail'; d.innerHTML=h; document.getElementById('panel-test').appendChild(d);
+};
+
+// ─── Shuffle ──────────────────────────────────────────────────────────
+window.__epaShuffle = function(){
+  var cont=document.getElementById('questions-container'); if(!cont)return;
+  var cards=Array.from(cont.querySelectorAll('.q-card'));
+  for(var i=cards.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); cont.insertBefore(cards[j],cards[i]); }
+};
+
+// ─── Toolbar inject ──────────────────────────────────────────────────
+(function(){
+  var to=setInterval(function(){
+    var cont=document.getElementById('questions-container'); if(!cont)return;
+    clearInterval(to);
+    var bar=document.createElement('div'); bar.className='no-print';
+    bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px';
+    bar.innerHTML='<button onclick=\"__epaSaveWrong()\" style=\"padding:4px 12px;border:1px solid var(--divider);border-radius:6px;background:var(--card-bg);cursor:pointer;font-size:0.82em\">保存错题</button>'
+      +'<button onclick=\"__epaDetail()\" style=\"padding:4px 12px;border:1px solid var(--divider);border-radius:6px;background:var(--card-bg);cursor:pointer;font-size:0.82em\">成绩单</button>'
+      +'<button onclick=\"__epaShuffle()\" style=\"padding:4px 12px;border:1px solid var(--divider);border-radius:6px;background:var(--card-bg);cursor:pointer;font-size:0.82em\">乱序题目</button>';
+    cont.insertBefore(bar, cont.firstChild);
+  }, 300);
+})();
+
+</script>
+<script>
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('#epa-tabs .tab-btn'); if(!btn) return;
+  var tab = btn.getAttribute('data-tab');
+  document.querySelectorAll('#epa-tabs .tab-btn').forEach(function(b){ b.classList.toggle('active', b===btn); });
+  document.querySelectorAll('.tab-panel').forEach(function(p){
+    p.classList.toggle('active', p.id === 'panel-' + tab); });
+  // The test panel is display:none on load, so build()'s MathJax typeset ran
+  // on hidden content (collapsing formula question cards to 0 height). Re-run
+  // build() the first time the panel is visible so it renders + typesets at the
+  // real size. Guarded so user answers aren't wiped on later switches.
+  if(tab === 'test' && !window.__epaTestBuilt){
+    window.__epaTestBuilt = true;
+    if(typeof build === 'function'){ try { build(); } catch(err){} }
+  }
+  if(window.__epaFitFormulas) setTimeout(window.__epaFitFormulas, 50);
+  window.scrollTo(0, 0);
+});
+</script>
+
+<script>
+(function(){
+  var btn = document.createElement('button');
+  btn.id = 'dark-toggle';
+  btn.textContent = '🌙';
+  btn.title = '切换暗色模式';
+  btn.addEventListener('click', function(){
+    document.body.classList.toggle('dark');
+    btn.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+    try { localStorage.setItem('epa-dark', document.body.classList.contains('dark') ? '1' : '0'); } catch(e){}
+  });
+  document.body.appendChild(btn);
+  if(localStorage.getItem('epa-dark') === '1') { document.body.classList.add('dark'); btn.textContent = '☀️'; }
+})();
+</script>
+
+<script src="epa-nav.js"></script>
+</body>
+</html>

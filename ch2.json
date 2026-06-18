@@ -1,0 +1,180 @@
+[
+  {
+    "kc_id": "kc2.1",
+    "cognitive_level": "remember",
+    "difficulty": "basic",
+    "type": "choice",
+    "points": 4,
+    "question": "STM32F103C8T6 的主频和供电电压是？",
+    "options": [
+      "48MHz、5V",
+      "72MHz、3.3V",
+      "100MHz、3.3V",
+      "72MHz、5V"
+    ],
+    "answer": 1,
+    "explanation": "F103 主频 72MHz，供电 2.0~3.6V（标准 3.3V）。5V 供电会损坏芯片。",
+    "pitfall": "STM32 是 3.3V 供电，不能直接接 5V。"
+  },
+  {
+    "kc_id": "kc2.2",
+    "cognitive_level": "understand",
+    "difficulty": "basic",
+    "type": "choice",
+    "points": 4,
+    "question": "Keil 工程中 startup_xx.s 文件的作用是？",
+    "options": [
+      "定义 main 函数",
+      "复位后调用 SystemInit 再调用 main",
+      "包含外设库函数",
+      "配置中断优先级"
+    ],
+    "answer": 1,
+    "explanation": "startup.s：上电/复位→Reset_Handler→SystemInit()→main()。同时定义中断向量表。",
+    "pitfall": "startup 不定义 main，只声明和调用 main。"
+  },
+  {
+    "kc_id": "kc2.2",
+    "cognitive_level": "remember",
+    "difficulty": "basic",
+    "type": "choice",
+    "points": 4,
+    "question": "Keil 新建 STM32 工程时，必须在 Define 里添加的宏是？",
+    "options": [
+      "USE_STDPERIPH_DRIVER",
+      "STM32F10X_HD",
+      "DEBUG",
+      "USE_FULL_ASSERT"
+    ],
+    "answer": 0,
+    "explanation": "USE_STDPERIPH_DRIVER 是标准外设库的条件编译开关。未定义时 conf.h 不会包含任何外设头文件。",
+    "pitfall": "STM32F10X_MD 也要定义，但最关键的是 USE_STDPERIPH_DRIVER。"
+  },
+  {
+    "kc_id": "kc2.3",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "单片机最小系统板的启动四步顺序是？",
+    "options": [
+      "起振→通电→复位→运行",
+      "通电→复位→起振→运行",
+      "复位→通电→起振→运行",
+      "通电→起振→复位→运行"
+    ],
+    "answer": 3,
+    "explanation": "通电（获得能量）→起振（时钟节拍）→复位（寄存器初始化）→运行（读 Flash 执行）。",
+    "pitfall": "复位在起振之后——复位电路需要时钟信号来同步。"
+  },
+  {
+    "kc_id": "kc2.3",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "STM32 的 SWD 下载调试接口需要几根线？",
+    "options": [
+      "1 根",
+      "4 根",
+      "2 根（SWCLK+SWDIO）",
+      "5 根"
+    ],
+    "answer": 2,
+    "explanation": "SWD 仅需 SWCLK（时钟）和 SWDIO（数据）两根线。JTAG 需 4~5 根。",
+    "pitfall": "不要和 JTAG 混淆——SWD 只需 2 线。"
+  },
+  {
+    "kc_id": "kc2.3",
+    "cognitive_level": "understand",
+    "difficulty": "medium",
+    "type": "choice",
+    "points": 4,
+    "question": "STM32 最小系统板的六个电路模块不包括以下哪项？",
+    "options": [
+      "WiFi 模块",
+      "时钟电路",
+      "电源电路",
+      "启动配置电路"
+    ],
+    "answer": 0,
+    "explanation": "最小系统仅含：电源、时钟、复位、下载调试接口、启动配置、I/O 接口六个电路。",
+    "pitfall": "最小系统只包含单片机运行所必需的电路。"
+  },
+  {
+    "kc_id": "kc2.1",
+    "cognitive_level": "remember",
+    "difficulty": "basic",
+    "type": "fill",
+    "points": 3,
+    "question": "STM32F103C8T6 中的「8」表示 Flash 容量为____KB。",
+    "options": [],
+    "answer": "64",
+    "explanation": "Flash 容量编码：8=64KB、B=128KB。不要和 51 单片机混淆（52=8KB）。",
+    "pitfall": "8≠8KB，8=64KB。这是最常考的易错点。"
+  },
+  {
+    "kc_id": "kc2.2",
+    "cognitive_level": "remember",
+    "difficulty": "basic",
+    "type": "fill",
+    "points": 3,
+    "question": "Keil 工程三层架构中，用户代码放在____层，外设库函数放在____层。",
+    "options": [],
+    "answer": [
+      [
+        "User",
+        "用户"
+      ],
+      [
+        "Library",
+        "库"
+      ]
+    ],
+    "explanation": "User 层：main.c + it.c + conf.h。Library 层：外设库函数。",
+    "pitfall": "三层：Startup（启动）→Library（库）→User（用户）。"
+  },
+  {
+    "kc_id": "kc2.3",
+    "cognitive_level": "remember",
+    "difficulty": "basic",
+    "type": "fill",
+    "points": 3,
+    "question": "STM32 的 HSE 通常使用____MHz 晶振，LSE 使用____KHz 晶振用于 RTC。",
+    "options": [],
+    "answer": [
+      [
+        "8"
+      ],
+      [
+        "32.768"
+      ]
+    ],
+    "explanation": "HSE=8MHz（经 PLL 到 72MHz）。LSE=32.768KHz=2¹⁵Hz，15 级二分频得 1Hz。",
+    "pitfall": "LSE=32.768KHz 的来源是 2¹⁵=32768。"
+  },
+  {
+    "kc_id": "kc2.2",
+    "cognitive_level": "apply",
+    "difficulty": "medium",
+    "type": "short",
+    "points": 6,
+    "question": "请列出 STM32 新建 Keil 工程必须完成的四个关键配置步骤，并说明每步遗漏的后果。",
+    "answer": -1,
+    "explanation": "1.Include Paths→漏了编译报错。2.Define USE_STDPERIPH_DRIVER→漏了库函数未定义。3.Debug 选 ST-Link→漏了无法下载。4.Flash Download 勾 Reset and Run→漏了需手动复位。",
+    "pitfall": "四个配置缺任何一个都会导致工程跑不起来。",
+    "options": []
+  },
+  {
+    "kc_id": "kc2.1",
+    "cognitive_level": "analyze",
+    "difficulty": "hard",
+    "type": "comprehensive",
+    "points": 10,
+    "question": "请画出 STM32 最小系统板的完整框图，标注六个电路模块、关键参数（电压/频率），并说明各模块的作用。",
+    "answer": -1,
+    "explanation": "框图：电源→3.3V 稳压→VDD/VDDA/VDDA；HSE 8MHz→OSC_IN/OUT；LSE 32.768KHz→OSC32；NRST 上拉+按键；SWCLK/SWDIO 排针；BOOT0/BOOT1 跳线；GPIO 排针。评分：六模块 3 分，电源 2 分，时钟参数 2 分，SWD+BOOT 2 分，整体 1 分。",
+    "pitfall": "VDDA 和 VSSA 也要供电，即使不用 ADC。",
+    "options": []
+  }
+]

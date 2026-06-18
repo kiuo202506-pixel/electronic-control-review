@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>综合测试 · 方舟电控</title>
+<style>
+:root { --bg: #fdf6e3; --ink: #2c2c2c; --card: #fef9ef; --card-border: #e8dcc8; --accent: #2563eb; --correct: #22c55e; --wrong: #ef4444; --radius: 8px; }
+body.dark { --bg: #1a1a2e; --ink: #e0e0e0; --card: #252540; --card-border: #3d3d5c; }
+* { box-sizing: border-box; }
+body { font-family: "Microsoft YaHei", sans-serif; font-size: 13pt; line-height: 1.7; color: var(--ink); max-width: 800px; margin: auto; padding: 20px; background: var(--bg); }
+h1 { text-align: center; }
+.toolbar { display: flex; gap: 8px; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
+.toolbar a, .toolbar button { padding: 6px 14px; border-radius: var(--radius); border: 1px solid var(--card-border); background: var(--card); color: var(--ink); cursor: pointer; text-decoration: none; font-size: 0.9em; font-family: inherit; }
+.toolbar button:hover { background: var(--accent); color: #fff; }
+.settings { text-align: center; margin: 16px 0; }
+.settings label { margin: 0 10px; cursor: pointer; }
+.settings input[type=number] { width: 50px; text-align: center; border: 1px solid var(--card-border); border-radius: 4px; padding: 4px; background: var(--card); color: var(--ink); font-family: inherit; }
+.q-card { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 16px; margin: 14px 0; }
+.q-card.correct { border-left: 4px solid var(--correct); }
+.q-card.wrong { border-left: 4px solid var(--wrong); }
+.q-num { font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+.q-type { font-size: 0.75em; background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 10px; margin-left: 8px; }
+.q-text { margin-bottom: 10px; }
+.option { display: block; padding: 8px 12px; margin: 4px 0; border: 1px solid var(--card-border); border-radius: 4px; cursor: pointer; }
+.option:hover { background: #eef2ff; }
+.option.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
+.option.correct-ans { background: #f0fdf4; border-color: var(--correct); }
+.option.wrong-ans { background: #fef2f2; border-color: var(--wrong); }
+.fill-input { width: 180px; padding: 6px 10px; border: 1px solid var(--card-border); border-radius: 4px; background: var(--card); color: var(--ink); font-family: inherit; font-size: 0.95em; }
+textarea { width: 100%; padding: 10px; border: 1px solid var(--card-border); border-radius: 4px; background: var(--card); color: var(--ink); font-family: inherit; font-size: 0.9em; min-height: 60px; }
+.explanation { font-size: 0.85em; color: #888; margin-top: 10px; padding: 10px; background: #fef9ef; border-radius: 4px; display: none; }
+.q-card.submitted .explanation { display: block; }
+.score-box { text-align: center; font-size: 1.5em; font-weight: 700; padding: 20px; background: var(--card); border-radius: var(--radius); border: 2px solid var(--card-border); margin: 16px 0; display: none; }
+.score-box .score-num { font-size: 2em; color: var(--accent); }
+.score-breakdown { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0; }
+.score-chip { padding: 6px 14px; border-radius: 20px; font-size: 0.85em; border: 1px solid var(--card-border); background: var(--card); }
+.timer { text-align: center; font-size: 1.2em; margin: 10px 0; }
+#btnBar { text-align: center; margin: 16px 0; }
+#btnBar button { padding: 10px 24px; border-radius: var(--radius); font-size: 1.05em; cursor: pointer; margin: 0 6px; font-family: inherit; }
+#startBtn { background: var(--accent); color: #fff; border: none; }
+#submitBtn { background: var(--correct); color: #fff; border: none; }
+#retryBtn { background: #888; color: #fff; border: none; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<h1>综合测试</h1>
+
+<div class="toolbar">
+  <a href="index.html">🏠 首页</a>
+  <a href="速查卡片.html">🃏 速查卡片</a>
+  <a href="学习路线.html">📋 学习路线</a>
+  <button onclick="toggleDark()" id="darkBtn">🌙 夜间</button>
+</div>
+
+<div class="settings">
+  <label>题数：<input type="number" id="numQuestions" value="15" min="5" max="50"/></label>
+  <label><input type="checkbox" id="chkChoice" checked/> 选择</label>
+  <label><input type="checkbox" id="chkTf" checked/> 判断</label>
+  <label><input type="checkbox" id="chkFill" checked/> 填空</label>
+  <label><input type="checkbox" id="chkCalc" checked/> 计算</label>
+</div>
+
+<div id="btnBar">
+  <button id="startBtn" onclick="startExam()">开始测试</button>
+  <button id="submitBtn" class="hidden" onclick="submitExam()">交卷</button>
+  <button id="retryBtn" class="hidden" onclick="location.reload()">重新出题</button>
+</div>
+
+<div class="timer hidden" id="timer">⏱ 00:00</div>
+<div class="score-box" id="scoreBox"><div class="score-num" id="scoreNum">0</div><div>分</div><div class="score-breakdown" id="scoreBreakdown"></div></div>
+<div id="examArea"></div>
+
+<script>
+var ALL_QUESTIONS = {};
+var EXAM_QUESTIONS = [];
+var timerInterval = null;
+var startTime = 0;
+
+// Load all question banks
+var chapters = ['ch1','ch2','ch3','ch4','ch5','ch6','ch7'];
+var loaded = 0;
+chapters.forEach(function(ch) {
+  fetch('questions/' + ch + '.json').then(r => r.json()).then(data => {
+    ALL_QUESTIONS[ch] = data;
+    loaded++;
+  }).catch(function(e) {
+    fetch('../.epa_work/questions/' + ch + '.json').then(r => r.json()).then(data => {
+      ALL_QUESTIONS[ch] = data;
+      loaded++;
+    }).catch(function(e2) { console.log('Failed: ' + ch); });
+  });
+});
+
+function startExam() {
+  if (loaded < chapters.length) { alert('题库加载中，请稍候再试'); return; }
+
+  var num = parseInt(document.getElementById('numQuestions').value) || 15;
+  var types = [];
+  if (document.getElementById('chkChoice').checked) types.push('choice','multi');
+  if (document.getElementById('chkTf').checked) types.push('tf');
+  if (document.getElementById('chkFill').checked) types.push('fill');
+  if (document.getElementById('chkCalc').checked) types.push('calc','short','essay','code');
+
+  // Pool all matching questions
+  var pool = [];
+  chapters.forEach(function(ch) {
+    ALL_QUESTIONS[ch].forEach(function(q, qi) {
+      if (types.indexOf(q.type) >= 0) {
+        pool.push({q: q, ch: ch, idx: qi, chapter_name: ch});
+      }
+    });
+  });
+
+  // Shuffle and pick
+  for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random()*(i+1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+  EXAM_QUESTIONS = pool.slice(0, Math.min(num, pool.length));
+
+  renderExam();
+  startTimer();
+  document.getElementById('startBtn').classList.add('hidden');
+  document.getElementById('submitBtn').classList.remove('hidden');
+}
+
+function renderExam() {
+  var html = '';
+  EXAM_QUESTIONS.forEach(function(eq, i) {
+    var q = eq.q;
+    var typeLabel = {'choice':'单选','multi':'多选','tf':'判断','fill':'填空','short':'简答','calc':'计算','essay':'问答','code':'代码','comprehensive':'综合'}[q.type] || q.type;
+    html += '<div class="q-card" id="qcard_' + i + '">';
+    html += '<div class="q-num">' + (i+1) + '. <span class="q-type">' + typeLabel + '</span></div>';
+    html += '<div class="q-text">' + q.question + '</div>';
+
+    if (q.type === 'choice') {
+      q.options.forEach(function(opt, oi) {
+        html += '<div class="option" onclick="selectChoice(' + i + ',' + oi + ')" id="opt_' + i + '_' + oi + '">' + String.fromCharCode(65+oi) + '. ' + opt + '</div>';
+      });
+    } else if (q.type === 'tf') {
+      html += '<div class="option" onclick="selectChoice(' + i + ',0)" id="opt_' + i + '_0">正确</div>';
+      html += '<div class="option" onclick="selectChoice(' + i + ',1)" id="opt_' + i + '_1">错误</div>';
+    } else if (q.type === 'fill') {
+      html += '<input type="text" class="fill-input" id="fill_' + i + '" placeholder="输入答案"/>';
+    } else {
+      html += '<textarea id="text_' + i + '" placeholder="输入你的答案..."></textarea>';
+    }
+
+    html += '<div class="explanation"><strong>解析：</strong>' + (q.explanation || '暂无解析') + '</div>';
+    html += '</div>';
+  });
+  document.getElementById('examArea').innerHTML = html;
+  document.getElementById('scoreBox').style.display = 'none';
+}
+
+function selectChoice(qi, oi) {
+  var q = EXAM_QUESTIONS[qi].q;
+  var card = document.getElementById('qcard_' + qi);
+  if (card.classList.contains('submitted')) return;
+
+  if (q.type === 'choice' || q.type === 'tf') {
+    // Clear all
+    q.options.forEach(function(_, j) {
+      var el = document.getElementById('opt_' + qi + '_' + j);
+      if (el) el.classList.remove('selected');
+    });
+    // Select this one
+    var el = document.getElementById('opt_' + qi + '_' + oi);
+    if (el) el.classList.add('selected');
+    EXAM_QUESTIONS[qi]._answer = oi;
+  }
+}
+
+function submitExam() {
+  stopTimer();
+  var total = 0;
+  var correct = 0;
+  var chapterScores = {};
+
+  EXAM_QUESTIONS.forEach(function(eq, i) {
+    var q = eq.q;
+    var card = document.getElementById('qcard_' + i);
+    card.classList.add('submitted');
+    var pts = q.points || 4;
+    total += pts;
+    var userAns = eq._answer;
+    var isCorrect = false;
+
+    if (q.type === 'fill') {
+      var input = document.getElementById('fill_' + i);
+      userAns = input ? input.value.trim() : '';
+      var expected = q.answer;
+      if (typeof expected === 'string') {
+        isCorrect = userAns.toLowerCase() === expected.toLowerCase();
+      } else if (Array.isArray(expected)) {
+        isCorrect = expected.some(function(e) {
+          if (typeof e === 'string') return userAns.toLowerCase() === e.toLowerCase();
+          if (Array.isArray(e)) return e.some(function(ee) { return userAns.toLowerCase() === ee.toLowerCase(); });
+          return false;
+        });
+      }
+    } else if (q.type === 'choice' || q.type === 'tf') {
+      isCorrect = (userAns === q.answer);
+    } else {
+      // text-based: mark as "to review" (no auto-grading)
+      isCorrect = false;
+      var ta = document.getElementById('text_' + i);
+      userAns = ta ? ta.value.trim() : '';
+      if (userAns.length > 10) isCorrect = null; // partial credit
+    }
+
+    if (isCorrect === true) {
+      correct += pts;
+      card.classList.add('correct');
+    } else if (isCorrect === false) {
+      card.classList.add('wrong');
+    }
+
+    // Highlight correct answer
+    if (q.type === 'choice') {
+      var ansEl = document.getElementById('opt_' + i + '_' + q.answer);
+      if (ansEl) ansEl.classList.add('correct-ans');
+      if (userAns !== undefined && userAns !== q.answer && userAns !== null) {
+        var wrongEl = document.getElementById('opt_' + i + '_' + userAns);
+        if (wrongEl) wrongEl.classList.add('wrong-ans');
+      }
+    }
+
+    // Track chapter score
+    var chName = eq.chapter_name;
+    if (!chapterScores[chName]) chapterScores[chName] = {total: 0, correct: 0};
+    chapterScores[chName].total += pts;
+    if (isCorrect === true) chapterScores[chName].correct += pts;
+  });
+
+  // Show score
+  document.getElementById('scoreNum').textContent = correct + ' / ' + total;
+  document.getElementById('scoreBox').style.display = 'block';
+
+  var breakdownHtml = '';
+  for (var ch in chapterScores) {
+    var cs = chapterScores[ch];
+    var pct = Math.round(cs.correct / cs.total * 100);
+    var color = pct >= 80 ? '#22c55e' : pct >= 50 ? '#eab308' : '#ef4444';
+    breakdownHtml += '<span class="score-chip" style="border-color:' + color + '">ch' + ch.replace('ch','') + ': ' + pct + '% (' + cs.correct + '/' + cs.total + ')</span>';
+  }
+  document.getElementById('scoreBreakdown').innerHTML = breakdownHtml;
+
+  document.getElementById('submitBtn').classList.add('hidden');
+  document.getElementById('retryBtn').classList.remove('hidden');
+
+  // ── Collect errors for notebook ──
+  var errorList = [];
+  EXAM_QUESTIONS.forEach(function(eq, i) {
+    var q = eq.q;
+    var userAns = eq._answer;
+    if (q.type === 'fill') {
+      var inp = document.getElementById('fill_' + i);
+      userAns = inp ? inp.value.trim() : '';
+    }
+    var isRight = document.getElementById('qcard_' + i).classList.contains('correct');
+    if (!isRight) {
+      var correctAns = '';
+      if (q.type === 'choice' && q.options) correctAns = q.options[q.answer] || '';
+      else if (q.type === 'tf') correctAns = q.answer === 0 ? '正确' : '错误';
+      else if (q.type === 'fill') correctAns = typeof q.answer === 'string' ? q.answer : JSON.stringify(q.answer);
+      errorList.push({
+        question: q.question,
+        userAnswer: String(userAns || '未作答'),
+        correctAnswer: correctAns,
+        explanation: q.explanation || ''
+      });
+    }
+  });
+  if (errorList.length > 0 && window.epaSaveErrors) {
+    window.epaSaveErrors(errorList);
+    document.getElementById('scoreBreakdown').innerHTML += '<br><small style="color:#888">' + errorList.length + ' 道错题已存入 📒 错题本</small>';
+  }
+}
+
+function startTimer() {
+  startTime = Date.now();
+  document.getElementById('timer').classList.remove('hidden');
+  timerInterval = setInterval(function() {
+    var elapsed = Math.floor((Date.now() - startTime) / 1000);
+    var m = Math.floor(elapsed / 60);
+    var s = elapsed % 60;
+    document.getElementById('timer').textContent = '⏱ ' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  }, 1000);
+}
+function stopTimer() { clearInterval(timerInterval); }
+
+function toggleDark() {
+  var btn = document.getElementById('darkBtn');
+  if (document.body.classList.toggle('dark')) { btn.textContent = '☀️ 日间'; localStorage.setItem('epa_dark','1'); }
+  else { btn.textContent = '🌙 夜间'; localStorage.setItem('epa_dark','0'); }
+}
+if (localStorage.getItem('epa_dark')==='1') { document.body.classList.add('dark'); document.getElementById('darkBtn').textContent='☀️ 日间'; }
+</script>
+<script src="epa-nav.js"></script>
+</body>
+</html>
